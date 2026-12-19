@@ -1,0 +1,41 @@
+# The Email Forge: instructions for coding agents
+
+This repository turns a website and a request ("a welcome email for new signups") into a finished, on-brand marketing email
+the user can copy and paste into their email sender. You are the writer and the operator. The code does all HTML.
+
+The full workflow is in [SKILL.md](SKILL.md). Follow it. In short:
+
+1. Ask what the email is for, who gets it, the website, which merge tags their sender supports, their company name and postal address,
+   and the link the button should go to.
+2. `node scripts/extract-brand.js <site> --out brand-out` measures the site's real colours, fonts, shapes and logo.
+   Read `brand-out/extract-report.json` and `site.png`. Fix what it flags.
+3. Write `brief.json` using the blocks in [references/blocks.md](references/blocks.md) and the advice in
+   [references/writing-guide.md](references/writing-guide.md). Plain text only, never HTML.
+4. `node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open` opens a live preview. Edit the brief and it updates.
+   The user can also click into the email and type.
+5. Fix every ERROR the build reports. Tell the user about warnings.
+6. The user clicks **Copy email** and pastes into their sender. Never send anything yourself.
+
+## Rules
+- Never write HTML. Write `brief.json`. The builder is the only thing that produces markup, because it carries the email-client fixes.
+- Never invent facts: statistics, customers, quotes, prices, dates, or a postal address. Ask.
+- Never guess `footer.legal`. It must be the sender's real company name and postal address.
+- Images must be hosted on https. Do not embed images as base64.
+- Tell the user honestly what was measured from the site and what was derived or left blank. The report says which.
+
+## Commands
+```bash
+npm test                      # unit tests, snapshot tests and a real-browser extraction test
+node scripts/extract-brand.js https://example.com --out brand-out
+node scripts/build.js --brand brand-out/brand.json --brief brief.json --out out/email --check-urls
+node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open
+```
+
+No dependencies are needed to build. Brand extraction needs a headless browser library (`playwright`, `playwright-core`,
+`puppeteer` or `puppeteer-core`) and Google Chrome or Chromium installed. Without one it falls back to reading the page source and says so.
+
+## Working on this repo
+- Components live in `components/`, scripts in `scripts/`, examples in `examples/`, tests in `test/`.
+- `npm run snapshots` regenerates the example snapshots. Only do that when an HTML change is intended, and read the diff.
+- Email HTML is table-based on purpose. Read `references/email-client-rules.md` before changing any component. The rules there
+  exist because each one broke a real email.

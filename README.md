@@ -1,49 +1,261 @@
+<div align="center">
+
 # The Email Forge
 
-**The lovable for emails.** Point your AI coding agent at your website, say what the email is for, and get back a finished, on-brand marketing email you can copy and paste into any sender.
+**Describe the email. Point at your website. Paste the result.**
 
-> **Status: early development.** The builder and checks work. Brand extraction from a URL, the preview page and the agent skill are not built yet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+A free, open-source skill for AI coding agents that designs finished, on-brand marketing emails.
+It reads your real brand off your real site, writes the copy as structured blocks, builds email-client-safe HTML,
+and opens a live preview with one **Copy email** button. It runs on your own agent. No server. No API key. No sign-up.
 
-## What works today
+<img src="docs/images/preview.png" alt="The Email Forge preview page showing a welcome email with Copy subject and Copy email buttons" width="880">
 
-```bash
-npm test          # 12 tests, no dependencies, Node 18+
-npm run example   # builds examples/realtics/new.brief.json into out/realtics-new/
+</div>
+
+---
+
+## The problem
+
+Asking an AI for "an email" gets you something that looks fine in a browser and falls apart in an inbox. It does not know your
+colours or fonts. The HTML is different every run. Buttons turn into squares. Images 404. A hidden preview line
+shows up as blank space when you paste into your email tool. Outlook ignores half of it. And once you start editing, each
+round of tweaks makes the HTML a little worse.
+
+Paid email builders solve this, but you have to leave your workflow, rebuild your brand by hand, and pay monthly to send a list a message.
+
+## What this does
+
+```
+"Welcome email for new signups. Site is pine-tea.example. Offer free shipping on the first order."
+        │
+        ▼
+ 1. Measure the brand      real headless browser reads colours, fonts, corner shapes, main button, logo, navigation
+ 2. Write the brief        the agent writes plain-text blocks (hero, stats, steps, offer...), never HTML
+ 3. Build                  deterministic, tested components produce table-based, client-safe HTML
+ 4. Check                  image links, merge tags, unsubscribe, postal address, Gmail's 102 KB limit, square buttons
+ 5. Preview and edit       live page: click into the email and type, or edit the brief and watch it update
+ 6. Copy                   one button copies the rendered email. Paste it into any sender. Done.
 ```
 
-You give the builder two files and it returns the finished email:
+**The model only writes words and picks blocks. Code writes every tag.** That one rule is why the output is the same quality
+on a small model as on a large one, and why edits never corrupt the HTML.
 
-- `brand.json`: logo, colours, fonts, radii, links, postal address (see [examples/realtics/brand.json](examples/realtics/brand.json)).
-- `brief.json`: subject, preview text, and an ordered list of blocks such as `hero`, `image`, `cards`, `timeline`, `posts`, `signoff`, `closing` (see [examples/realtics](examples/realtics)).
+## See it
+
+Both emails below were built from a short `brief.json` and a `brand.json`. Neither was hand-edited.
+
+<table>
+<tr>
+<td align="center" width="50%"><b>Pine Tea Co.</b> (fictional brand, no logo, serif headings)<br><br><img src="docs/images/pine-desktop.png" alt="Welcome email for a tea shop" width="420"></td>
+<td align="center" width="50%"><b>Realtics</b> (a real brand, built from a measured <code>brand.json</code>)<br><br><img src="docs/images/realtics-desktop.png" alt="Product email for a software company" width="420"></td>
+</tr>
+</table>
+
+On a phone the columns stack and the buttons stay tappable:
+
+<p align="center"><img src="docs/images/pine-phone.png" alt="The tea email on a phone" width="260">&nbsp;&nbsp;&nbsp;<img src="docs/images/realtics-phone.png" alt="The software email on a phone" width="260"></p>
+
+## Quick start
+
+**1. Install the skill.** In Claude Code:
 
 ```bash
-node scripts/build.js --brand brand.json --brief brief.json --out out/my-email --check-urls
+git clone https://github.com/SaadM98/The-Email-Forge ~/.claude/skills/the-email-forge
 ```
 
-It writes `email.html` (the full email), `paste.html` (the rendered body for visual email editors) and `email.json` (subject and check results), and exits non-zero if a check fails. The checks cover image links, merge tags, the unsubscribe link, the postal address, Gmail's size limit and the square-button rule.
+Other agents that read an `AGENTS.md` file (Codex and others) can open the cloned folder as the project. See [Other agents](#other-agents).
 
-The four example emails are rebuilt from briefs and match the hand-built versions they came from. They have been viewed in Chrome only, not yet in Gmail, Apple Mail or Outlook.
+**2. Give it a browser** (once, so it can measure your site):
 
-## The idea
+```bash
+cd ~/.claude/skills/the-email-forge && npm i -D playwright-core   # uses your installed Chrome
+```
 
-You tell your agent (Claude Code, Codex, Grok Build, or any agent that runs code):
+No browser library? It still works from the page source, but says the result is thin.
 
-> Use The Email Forge. I want an email announcing our new pricing to all my contacts. My site is https://example.com
+**3. Ask.**
 
-and it:
+> Use the email forge. Write a welcome email for new signups of https://pine-tea.example. Offer free shipping on the first order. My merge tag is `{{first_name}}`.
 
-1. **Reads your real brand** from the live site: colors, fonts, button style, logo, imagery.
-2. **Writes the email** for the topic in your voice, with a subject line and preview text.
-3. **Builds it from a fixed set of tested email sections**, so the result renders the same in Gmail, Apple Mail and Outlook instead of depending on the model's mood.
-4. **Checks it** (images load, merge tags present, size under Gmail's clip limit, safe for visual editors) and renders desktop and phone previews.
-5. **Gives you a preview page** with **Copy email**, **Copy HTML code** and **Copy subject** buttons.
+The agent asks for your postal address and the link the button should go to, builds the email, opens the preview, and tells you what it measured and what it filled in.
 
-No hosted service, no account, no API key. It runs on the AI you already use.
+**4. Click Copy email, paste, send.** The tool never sends anything.
 
-## How it is different
+### Try it without an agent
 
-Plenty of email skills teach an agent about email. The Email Forge is meant to be a pipeline that runs: measure the brand, build from components, verify the render. It is a work in progress, so read the [prior art notes](docs/ROADMAP.md#prior-art) for what already exists and what we do and do not claim.
+```bash
+git clone https://github.com/SaadM98/The-Email-Forge && cd The-Email-Forge
+npm run dev          # opens the live preview for the Pine Tea example. No install needed.
+npm test             # 38 tests
+```
 
-## License
+## The preview page
 
-MIT. See [LICENSE](LICENSE).
+A single self-contained page. No framework, no server beyond a local one that watches your files.
+
+- **Desktop and Phone** widths.
+- **Edit text**: switch it on, click anywhere in the email and type. The preview is the editor.
+- **Copy email** copies the *rendered* email, including anything you typed, as rich text. It leaves out the hidden preview line and Outlook-only code that show up as blank gaps and warped buttons when pasted into a visual editor.
+- **Copy subject** and **Copy preview text**, both editable above the email, with character counts.
+- **Copy HTML code** and **Copy plain text** for senders that take raw HTML or text.
+- **Live reload**: when the agent changes the brief, the page updates without a refresh. If an edit makes the brief invalid, the last good version stays on screen with the error above it.
+- **Checks** at the bottom: green when everything passes, with details when it does not.
+
+## Brand extraction
+
+```bash
+node scripts/extract-brand.js https://your-site.com --out brand-out
+```
+
+Opens your site in a real headless browser (forced to the light colour scheme) and measures what is on screen:
+
+| Measured | How |
+| --- | --- |
+| Colours: background, headings, body, muted, panel, border | Computed styles, weighted by how much text uses each. Headings that sit on a photo are ignored |
+| Main button and its colours, shape | The most prominent filled button outside the footer, never a cookie banner |
+| Fonts | The families the page loaded, with Next.js hashed names cleaned, a matching fallback stack, and a Google Fonts link only if Google serves the font |
+| Corner radius for cards, images and buttons | Median over real cards |
+| Logo | The image that links home from the header. Customer logos in carousels are rejected |
+| Navigation and booking link | Header links on the same site; Calendly, Cal.com, HubSpot meetings and similar |
+
+It writes `brand.json`, a report that marks **every field measured, derived or missing**, and `site.png` so the agent can compare against what the site looks like.
+What it cannot know, it asks for: the **postal address for the footer is never guessed**.
+
+**How well does it work?** On 10 very different public sites (a payments company, an issue tracker, a shoe brand, a dark-mode
+developer tool, an email platform and more), the extractor produced a brand that met four fixed criteria on 9 of 10:
+rendered in a real browser, found the heading font, found a filled main button, and text readable on the background.
+Basecamp has no filled button, so it fell back to its heading colour. I also checked the colours against screenshots for several
+sites and fixed four real errors that way (a gradient headline, a hero text on a photo, a dark page read as white, a customer logo
+taken for the site's logo). Honest limits: most modern sites use an inline SVG logo, which email apps cannot show, so those emails
+show the brand name as text until you host a PNG. That affected 9 of the 10 sites. Treat extraction as a strong first draft that an agent
+checks, not as ground truth.
+
+## Blocks
+
+Seventeen blocks, all plain-text fields. Full reference in [references/blocks.md](references/blocks.md).
+
+| Block | For |
+| --- | --- |
+| `hero` | Eyebrow, headline, subtext, one or two buttons |
+| `stats` | 2 to 4 headline numbers |
+| `steps` | A numbered how-to |
+| `cards` `grid` `pair` | Points and features, stacked, two-up or side by side |
+| `feature` `paragraph` | One idea; plain personal text |
+| `timeline` | Dated or ordered updates (changelog) |
+| `spotlight` `posts` | One highlighted card; article cards with covers |
+| `quote` | A customer quote |
+| `offer` | A dark banner with a code and a button |
+| `button` `image` | A standalone call to action; a full-width image |
+| `signoff` `closing` | The sender's name and title; the final call to action |
+
+The header and footer are added for you. The footer carries the legal address, the reason line and `{{unsubscribe_link}}`.
+
+## The brief
+
+This is everything an agent writes. No HTML anywhere:
+
+```json
+{
+  "subject": "Welcome. Here is how to brew your first pot",
+  "preheader": "Three small steps, and a little something for your first order.",
+  "reason": "You're receiving this because you signed up at pine-tea.example.",
+  "campaign": "welcome",
+  "blocks": [
+    { "type": "hero", "eyebrow": "Welcome", "title": "Tea, slowly.\nStarting now.",
+      "sub": "Hi {{first_name}}, thank you for joining.",
+      "primary": { "label": "Shop the blends", "url": "@call" } },
+    { "type": "stats", "items": [ { "value": "14", "label": "growers we have\nvisited in person" },
+                                  { "value": "48h", "label": "from packing\nto your door" } ] },
+    { "type": "offer", "title": "Free shipping on your first box", "code": "FIRSTPOT",
+      "primary": { "label": "Pick a blend", "url": "@call" } }
+  ]
+}
+```
+
+Links can be `@call` (your booking link, with tracking tags added), `@site/path` (a page on your own site), or any full address or merge tag.
+Bold is `**like this**`, a line break is `\n`. Anything else is escaped, so a model cannot inject markup by accident.
+
+## Why the output survives real email clients
+
+Every rule here exists because a real email broke. They are written up, with what was and was not verified, in
+[references/email-client-rules.md](references/email-client-rules.md). A few:
+
+- **Buttons are drawn on the link, never on a table cell.** Visual editors draw a cell border as a square around a round button.
+- **The hidden preview line is left out of the copy.** Pasted into a visual editor it becomes a blank gap at the top.
+- **Images are hosted https addresses on your own `www` host.** A bare domain often redirects every path to the home page, so the image never loads. Base64 images are stripped by Gmail and Outlook.
+- **JPG and PNG only.** WebP does not show in Outlook desktop.
+- **Under 102 KB.** Gmail cuts longer emails off with "message clipped". These come out at 15 to 20 KB.
+- **Merge tags must match your sender.** A tag it does not know is sent as raw text. The checks flag tags you did not declare.
+- **Light colour scheme declared**, and a font fallback for every web font, because Gmail ignores web fonts.
+
+## What is verified, and what is not
+
+| | |
+| --- | --- |
+| Builds, checks and the 17 blocks | 38 automated tests, including snapshot tests of the example emails |
+| Brand extraction | A real-browser test against a local page, plus the 10-site run above |
+| Copy email | Clipboard contents captured and inspected in Chrome: rendered rich text, edits included, no preview line, no comments |
+| Layout | Rendered in Chrome at desktop and phone widths |
+| **Real inboxes: Gmail, Apple Mail, Outlook** | **Not tested yet.** This is the next milestone. Send a test to yourself before every real send |
+| Other agents (Codex, Grok Build, ...) | **Not tested.** Only Claude Code has been used. `AGENTS.md` follows the common convention |
+| Paste into specific email tools | Tried once in one visual editor, where it exposed the two fixes above. Others untested |
+
+## Other agents
+
+[AGENTS.md](AGENTS.md) holds the same workflow in the common `AGENTS.md` format, which several coding agents read from the project folder.
+Open the cloned repo as your project and ask for an email. I have not verified each agent's loading rules, so if one does not pick it up, tell it to read `SKILL.md`.
+
+## How it compares
+
+There are other email skills, and some are good. I read three: [email-marketing-bible](https://github.com/CosmoBlk/email-marketing-bible)
+(broad email strategy, copy and compliance guidance), [skill-email-html-mjml](https://github.com/framix-team/skill-email-html-mjml)
+(cross-client rendering through MJML) and [email-campaigns-claude](https://github.com/irinabuht12-oss/email-campaigns-claude)
+(design blocks and sending through Resend). From what I read, none measures a site's brand with a script and builds from tested
+blocks with a copy-ready preview. That is the gap this fills. If you only need rendering fixes, MJML is a fine tool, and it is on the
+roadmap as a possible build target here.
+
+## Project layout
+
+```
+SKILL.md                 the workflow an agent follows
+AGENTS.md                the same, for agents that read AGENTS.md
+components/              the blocks, theme and layout. The only code that writes HTML
+scripts/extract-brand.js measure a site into brand.json (+ extract/ for the probe, deriving and colour maths)
+scripts/build.js         brand.json + brief.json -> email.html, paste.html, email.txt, preview.html
+scripts/serve.js         live preview on localhost
+scripts/lint.js          the checks
+examples/                a real brand (Realtics) and a fictional one (Pine Tea Co.)
+references/              block reference, writing guide, email-client rules
+test/                    unit, snapshot and real-browser tests
+```
+
+## Roadmap
+
+- [x] Brand and brief to client-safe HTML, with checks
+- [x] Live-edit preview with rendered copy
+- [x] Brand extraction from a URL
+- [ ] Test in real Gmail, Apple Mail and Outlook, and publish the screenshots
+- [ ] Verify Codex and Grok Build skill loading
+- [ ] An evaluation set: 20 prompts, scored against a plain agent with no skill
+- [ ] Helper to host and check images
+- [ ] MJML as an optional build target
+- [ ] A static, client-only web preview for sharing
+
+See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Contributing
+
+Issues and pull requests are welcome, especially: a site the extractor gets wrong (include the URL and what it measured), a block you
+need, and anything you see in a real inbox that looks different from the preview. Run `npm test` first. If you change email HTML,
+regenerate snapshots with `npm run snapshots` and read the diff. Please read
+[references/email-client-rules.md](references/email-client-rules.md) before changing a component.
+
+## Not legal advice
+
+Commercial email is regulated: CASL in Canada, CAN-SPAM in the US, GDPR and PECR in Europe, and more. The tool adds an unsubscribe
+link and a place for your postal address and checks they are there. It does not make a campaign compliant. You are the sender.
+Check the rules for where you send.
+
+## Licence
+
+MIT. Built by [Saad Mansoor](https://github.com/SaadM98). The Realtics example is the author's own company. Pine Tea Co. is fictional.

@@ -227,7 +227,7 @@ function footer(theme, brief) {
   return `<tr><td class="px" style="padding:72px 24px 24px 24px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.footerBg}" style="background-color:${C.footerBg};border-radius:${R.image}px;">
     ${image}
-    <tr><td class="foot" style="padding:6px 32px 34px 32px;">
+    <tr><td class="foot" style="padding:${f.image ? 6 : 34}px 32px 34px 32px;">
       ${logo}
       ${nav}
       <!-- FOOTER:START (if your sender appends its own legal footer, delete this block) -->

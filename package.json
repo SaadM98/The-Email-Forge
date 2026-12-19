@@ -8,8 +8,8 @@
   "scripts": {
     "test": "node --test",
     "snapshots": "UPDATE_SNAPSHOTS=1 node --test",
-    "example": "node scripts/build.js --brand examples/realtics/brand.json --brief examples/realtics/new.brief.json --out out/realtics-new",
-    "dev": "node scripts/serve.js --brand examples/realtics/brand.json --brief examples/realtics/new.brief.json --open",
+    "example": "node scripts/build.js --brand examples/pine-tea/brand.json --brief examples/pine-tea/welcome.brief.json --out out/pine-welcome",
+    "dev": "node scripts/serve.js --brand examples/pine-tea/brand.json --brief examples/pine-tea/welcome.brief.json --open",
     "serve": "node scripts/serve.js"
   }
 }

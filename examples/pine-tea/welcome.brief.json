@@ -1,0 +1,49 @@
+{
+  "subject": "Welcome. Here is how to brew your first pot",
+  "preheader": "Three small steps, and a little something for your first order.",
+  "reason": "You're receiving this because you signed up at pine-tea.example.",
+  "campaign": "welcome",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Welcome",
+      "title": "Tea, slowly.\nStarting now.",
+      "sub": "Hi {{first_name}}, thank you for joining. Every blend we ship is tasted by us first, and we only buy from growers we have met.",
+      "primary": { "label": "Shop the blends", "url": "@call" },
+      "secondary": { "label": "Meet the growers", "url": "@site/growers" }
+    },
+    {
+      "type": "stats",
+      "items": [
+        { "value": "14", "label": "growers we have\nvisited in person" },
+        { "value": "48h", "label": "from packing\nto your door" },
+        { "value": "100%", "label": "loose leaf,\nno dust" }
+      ]
+    },
+    {
+      "type": "steps",
+      "label": "Your first pot",
+      "title": "Three steps, three minutes",
+      "items": [
+        { "title": "Warm the pot", "body": "Rinse it with hot water. A warm pot keeps the tea hot for longer." },
+        { "title": "One spoon per cup", "body": "Add a heaped teaspoon of leaf per cup, plus one for the pot." },
+        { "title": "Wait for the colour", "body": "Pour water just off the boil and give it three minutes. Look for a clear amber." }
+      ]
+    },
+    {
+      "type": "offer",
+      "label": "For your first order",
+      "title": "Free shipping on your first box",
+      "body": "Use the code at checkout. It works on any blend.",
+      "code": "FIRSTPOT",
+      "primary": { "label": "Pick a blend", "url": "@call" }
+    },
+    { "type": "signoff", "body": "If you are not sure where to start, reply and tell me what you usually drink. I will pick for you." },
+    {
+      "type": "closing",
+      "title": "Your first pot is waiting",
+      "sub": "Free shipping on your first box, with the code above.",
+      "primary": { "label": "Shop the blends", "url": "@call" }
+    }
+  ]
+}

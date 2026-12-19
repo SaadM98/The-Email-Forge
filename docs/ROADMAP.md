@@ -9,7 +9,7 @@ One command from "website + what the email is for" to a finished, on-brand, past
 - Never claim a client works until it has been seen in that client.
 
 ## Phases
-0. Repo, MIT licence, README, rules file (done in the first commit).
+0. Repo, MIT licence, README, rules file (done).
 1. Component library and builder: `brand.json` + `brief.json` -> email HTML (evaluate MJML as the compile target). Rebuild a real four-email campaign from briefs as the first regression examples.
 2. Brand extraction from a live site (headless browser): colors, fonts, radius, button style, logo, imagery. Test on 8 to 10 very different sites. **Kill test: if it fails on more than half, stop.**
 3. Checks and preview page: image/link/merge-tag checks, size limit, desktop and phone renders, copy buttons.
@@ -23,3 +23,10 @@ Read on 2026-12-19; read means skimmed the README and, where noted, one referenc
 - [irinabuht12-oss/email-campaigns-claude](https://github.com/irinabuht12-oss/email-campaigns-claude): design blocks, asset hosting and Resend sending, with one worked example.
 
 Not read yet: other skills may already do part of this. Re-check before launch.
+
+## Status (2026-12-19)
+- Phase 1 done: builder, 17 blocks, checks, plain-text output. MJML not evaluated; the components are hand-written tables.
+- Phase 2 done: extractor built. Kill test run on 10 public sites: 9 of 10 met the four fixed criteria (real browser, heading font, filled main button, readable text). Colours were also compared with screenshots on several sites, which found and fixed four real errors. 9 of 10 sites had an inline-SVG logo that email cannot use, so the builder falls back to the brand name as text.
+- Phase 3 done: live-edit preview page with rendered copy, subject copy, live reload.
+- Phase 4 partly done: `SKILL.md` and `AGENTS.md` written, used only in Claude Code. Evaluation set against a plain agent not run. Codex and Grok Build not tested.
+- Phase 5 not started: real-inbox screenshots (Gmail, Apple Mail, Outlook), launch post.

@@ -1,25 +1,89 @@
 ---
 name: the-email-forge
-description: Design a finished, on-brand marketing email from a brand file and a brief, for copy-paste into any email sender. Partly working: the build and checks run; brand extraction from a URL and the preview page are not built yet.
+description: Design a finished, on-brand marketing email from a website and a request, ready to copy and paste into any email sender. Use when the user wants to write, design or draft a marketing, cold, announcement, welcome, newsletter or promotional email, or mentions emailing their contacts or customers. Measures the real brand (colours, fonts, shapes, logo) from the site, writes the copy as plain-text blocks, builds client-safe HTML, and opens a live preview with Copy email and Copy subject buttons. Never sends.
 ---
 
-# The Email Forge (partly working)
+# The Email Forge
 
-## Works today
-1. Ask for: the goal of the email, the audience, and which merge tags the sender supports.
-2. Get or write `brand.json` (see `examples/realtics/brand.json`). Extracting it from a live URL is NOT built yet: fill it by hand from the site and show the user the values for approval.
-3. Write `brief.json`: subject, preheader, reason line, campaign name and an ordered list of blocks. Plain text only. Use `**bold**` and `\n` for a line break. Never write HTML.
-4. Run `node scripts/build.js --brand brand.json --brief brief.json --out out/<name> --check-urls`.
-5. Fix every ERROR it prints and rebuild. Report warnings to the user.
-6. Give the user `out/<name>/paste.html` (rendered body for visual editors) or `email.html` (full document), and the subject from `email.json`.
-7. Nothing is ever sent. The user copies the result into their own sender.
+Turn "an email about X, my site is Y" into a finished email the user pastes into their own sender.
 
-## Block types
-`hero`, `image`, `cards`, `grid`, `pair`, `feature`, `paragraph`, `timeline`, `spotlight`, `posts`, `signoff`, `closing`. Required fields per block are enforced by `scripts/validate.js`, which prints what is missing.
+**You write the words and choose the blocks. The code writes all HTML.** Never write email HTML by hand: the builder carries
+every email-client fix (Outlook, Gmail, Apple Mail, visual editors). Never send anything.
 
-Links: `@call` and other names from `brand.links` (campaign tags are added), `@site/path` for the brand's own site, or a full https, mailto or tel address.
+## 1. Ask (one message, only what you cannot find out)
+- What is the email for, and what is the one thing the reader should do?
+- Who receives it? A cold list, customers, a trial, an event?
+- The website address.
+- Which merge tags does their sender fill in (for example `{{first_name}}`)? A tag the sender does not know goes out as raw text.
+- The company name and postal address for the footer. Never guess this.
+- Where should the button go? A booking link, a pricing page, a signup page.
+- The sender's name and title, if the email is from a person.
 
-## Not built yet
-Brand extraction from a URL, the preview page with copy buttons, and testing in real inboxes.
+## 2. Get the brand from the site
+```bash
+node scripts/extract-brand.js https://their-site.com --out brand-out
+```
+This opens the site in a real headless browser and measures it: colours, fonts, corner shapes, the main button, the logo and the
+navigation. It writes `brand-out/brand.json`, `extract-report.json` (every field marked measured, derived or missing) and `site.png`.
 
-See `references/email-client-rules.md` for the rules the builder must follow.
+- It needs `playwright`, `playwright-core`, `puppeteer` or `puppeteer-core`, and Chrome or Chromium. If none is installed it
+  reads the page source only, says so, and gives a much thinner result. Offer to install one (`npm i -D playwright-core`) or
+  continue with the thin result.
+- Look at `site.png` and compare the colours and fonts to the report. Say what you changed.
+- Fill what it cannot know: `footer.legal` (required), `signature`, `links.call` (the booking link, if any), and `mergeTags`.
+- Many sites use an inline SVG logo, which email apps cannot show. The email then shows the brand name as text. If the user hosts a
+  PNG of the logo, set `logo.dark` (for light backgrounds) or `logo.light` to its https address.
+- Images in the email must be hosted on https. Use images from the user's own site (JPG or PNG) or tell the user where to upload them.
+  Set `assetBase` to the folder they will host them in.
+
+## 3. Write the brief
+Read `references/writing-guide.md` first, then pick blocks from `references/blocks.md`. Create `brief.json`:
+
+```json
+{
+  "subject": "Your audit package, built in one click",
+  "preheader": "Trade records, trust ledger and compliance in one place.",
+  "reason": "You're receiving this because you're on our contact list.",
+  "campaign": "audit-readiness",
+  "blocks": [
+    { "type": "hero", "eyebrow": "For brokerages", "title": "Audits stop being a scramble", "sub": "…",
+      "primary": { "label": "Book a call", "url": "@call" } },
+    { "type": "stats", "items": [ { "value": "1", "label": "click to the audit package" }, { "value": "0", "label": "files to chase" } ] },
+    { "type": "closing", "title": "…", "sub": "…", "primary": { "label": "Book a call", "url": "@call" } }
+  ]
+}
+```
+Plain text only. `**bold**` and `\n` are the only formatting. One goal, one primary action, six or fewer content blocks, no invented facts.
+Give the user three subject lines and say which you would send.
+
+## 4. Preview and edit
+```bash
+node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open
+```
+Opens a live preview. When you edit `brief.json` the page updates by itself. The user can also switch on **Edit text** and click
+into the email to type, and the page shows the result. If the brief has an error the last good version stays on screen with the
+problem shown above it.
+
+For files instead: `node scripts/build.js --brand … --brief … --out out/email --check-urls` writes `email.html`, `paste.html`,
+`email.txt`, `email.json` and a standalone `preview.html`.
+
+## 5. Fix and check
+The build prints ERRORS and warnings. Fix every error and rebuild. Report each warning to the user in plain words. Open the preview at
+both Desktop and Phone widths and look at it before you say it is done. `--check-urls` fetches every image and flags broken or redirecting ones.
+
+## 6. Hand over
+Tell the user exactly this:
+1. In the preview click **Copy email** and paste into the sender's editor. It copies the rendered email, so it looks the same when pasted.
+2. Click **Copy subject** and paste it into the subject field. Set the preview text too if the sender has a field for it.
+3. If the sender adds its own footer or unsubscribe, delete the block between `FOOTER:START` and `FOOTER:END` (in the HTML code) so there is only one.
+4. Send a test to themselves first, and open it on a phone.
+5. Say what was measured from the site, what you filled in by hand, and what is untested. The tool has been checked in Chrome, not in a real
+   Gmail, Apple Mail or Outlook inbox.
+
+## Rules that do not bend
+- No HTML in the brief. No invented statistics, customers, quotes or deadlines. No guessed postal address.
+- Never send, schedule or upload anything. Hand the user the copy buttons and stop.
+- Images are hosted https URLs. Never base64.
+- If something is missing or uncertain, say so. The extraction report exists so you can.
+
+See `references/email-client-rules.md` for why the builder does what it does.

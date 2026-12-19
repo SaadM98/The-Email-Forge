@@ -85,3 +85,13 @@ test('a light footer shows the dark logo and a dark footer shows the light logo'
 test('block list is the documented list', () => {
   assert.deepStrictEqual([...BLOCK_TYPES].sort(), ['button', 'cards', 'closing', 'feature', 'grid', 'hero', 'image', 'offer', 'pair', 'paragraph', 'posts', 'quote', 'signoff', 'spotlight', 'stats', 'steps', 'timeline'].sort());
 });
+
+test('the Pine Tea example (no logo, own fonts and colours) builds and passes every check', () => {
+  const dir = path.join(__dirname, '..', 'examples', 'pine-tea');
+  const pineBrand = JSON.parse(fs.readFileSync(path.join(dir, 'brand.json'), 'utf8'));
+  const pineBrief = JSON.parse(fs.readFileSync(path.join(dir, 'welcome.brief.json'), 'utf8'));
+  const { html, meta } = buildEmail(pineBrand, pineBrief);
+  assert.deepStrictEqual(lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand: pineBrand }).filter((f) => f.level === 'error'), []);
+  assert.ok(html.includes('Pine Tea Co.'), 'with no logo the header shows the brand name as a wordmark');
+  assert.ok(!/<img[^>]+logo/i.test(html), 'no logo image is rendered');
+});
