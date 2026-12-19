@@ -8,13 +8,18 @@ function stack(font, fallback) {
 const SERIF_FALLBACK = "Georgia,'Times New Roman',serif";
 const SANS_FALLBACK = "-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif";
 
-function createTheme(brand, campaign) {
+const { CLASSIC } = require('./variants');
+const { CLASSIC_STYLE } = require('./looks');
+
+function createTheme(brand, campaign, design = CLASSIC, style = CLASSIC_STYLE) {
   const colors = brand.colors;
   const fonts = brand.fonts || {};
   const radius = Object.assign({ card: 8, image: 16, button: 64 }, brand.radius);
   return {
     brand,
     campaign,
+    D: design,
+    S: style,
     C: Object.assign(
       { buttonBg: colors.ink, buttonText: colors.bg, footerBg: '#000000', footerText: colors.bg, footerMuted: colors.muted },
       colors,

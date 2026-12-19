@@ -44,6 +44,12 @@ link as `{{unsubscribe_link}}`. Many senders add their own footer and unsubscrib
 This guide is not legal advice. Cold email rules differ by country (CASL in Canada, CAN-SPAM in the US, GDPR and PECR in Europe):
 tell the user to check the rules for the places they send to.
 
+## Do not sound like your last email
+
+A list sends many emails. Readers notice when each one opens the same way. Change the angle, the subject pattern (a question, a
+number, a plain statement), the length and the block order between emails. The look and layout already change on their own, but
+copy and structure are yours to vary.
+
 ## Before you hand it over
 1. The email has one goal and one primary action.
 2. Every claim is true and every number is real.

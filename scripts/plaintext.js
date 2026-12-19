@@ -12,6 +12,7 @@ const rule = '------------------------------';
 const TEXT_BLOCKS = {
   hero: (r, b) => lines(String(b.eyebrow).toUpperCase(), '', clean(b.title).toUpperCase(), '', clean(b.sub), '', button(r, b.primary), button(r, b.secondary), b.note ? `\n${clean(b.note)}` : null),
   image: () => [],
+  divider: () => [],
   cards: (r, b) => lines(String(b.label).toUpperCase(), clean(b.title).replace(/\n/g, ' '), '', b.items.flatMap((i) => [`* ${clean(i.title)} (${i.label})`, `  ${clean(i.body)}`, ''])),
   grid: (r, b) => lines(String(b.label).toUpperCase(), clean(b.title).replace(/\n/g, ' '), '', b.items.flatMap((i) => [`* ${clean(i.title)}: ${clean(i.body)}`])),
   pair: (r, b) => b.items.flatMap((i) => [`${String(i.label).toUpperCase()}: ${clean(i.title)}`, clean(i.body), '']),

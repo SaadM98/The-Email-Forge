@@ -31,14 +31,35 @@ Paid email builders solve this, but you have to leave your workflow, rebuild you
         ▼
  1. Measure the brand      real headless browser reads colours, fonts, corner shapes, main button, logo, navigation
  2. Write the brief        the agent writes plain-text blocks (hero, stats, steps, offer...), never HTML
- 3. Build                  deterministic, tested components produce table-based, client-safe HTML
+ 3. Build                  deterministic, tested components produce table-based, client-safe HTML in a fresh layout
  4. Check                  image links, merge tags, unsubscribe, postal address, Gmail's 102 KB limit, square buttons
- 5. Preview and edit       live page: click into the email and type, or edit the brief and watch it update
+ 5. Preview and edit       live page: click into the email and type, shuffle the design, or edit the brief and watch it update
  6. Copy                   one button copies the rendered email. Paste it into any sender. Done.
 ```
 
 **The model only writes words and picks blocks. Code writes every tag.** That one rule is why the output is the same quality
 on a small model as on a large one, and why edits never corrupt the HTML.
+
+## Every email looks different, and you can say how
+
+An engine that always lays things out the same way makes every email feel mass-produced. The Email Forge changes the whole visual identity, not only the layout, and it lets you steer it in plain words.
+
+**Say what you want.** "Make the product launch look like Apple." "Dark and spooky Halloween party invite." "A circus birthday." The agent picks a **look** (palette, fonts, corner shapes, heading and button style, an optional emoji ornament) that fits, or builds a custom one from three colours. Twelve generic presets ship in the box: `product`, `midnight`, `editorial`, `bold`, `pastel`, `festive`, `spooky`, `party`, `luxe`, `nature`, `retro` and `tech`. None copies a real company's brand.
+
+<p align="center"><img src="docs/images/looks.png" alt="The same Pine Tea Co. email in six different looks: clean product, midnight, spooky, festive, party and tech" width="100%"></p>
+
+**Say nothing, and it still differs.** With no look set, every build picks a brand-true mood from a seed: the site's own colours and fonts, used differently each time (soft, crisp, paper, tint, loud, inverse). A seed also picks the layout: header, hero, stats, steps, offer, closing and spacing. A themed look still varies, because the same preset swaps in another accent and holds only some of its layout leanings.
+
+- A new email gets a new random seed, printed as `Design seed: k7m2x9`. **Shuffle look** in the preview tries another look and layout for the same words.
+- The same seed always gives the same email, so editing a brief never reshuffles it under you. Keep one with `"design": { "seed": "k7m2x9" }` in the brief, or pass `--seed k7m2x9`.
+- Set a look with `"look": "spooky"` in the brief or `--look spooky`. Pin any single layout choice with `"design": { "hero": "left" }`.
+- `--seed classic` gives the original brand styling and centred layout.
+
+Here is one set of words in six different layouts, with the brand held fixed:
+
+<p align="center"><img src="docs/images/variants.png" alt="The same Pine Tea Co. email in six different layouts" width="100%"></p>
+
+Every look passes the same checks. Text contrast is measured and repaired for every preset, mood and seed. Tests build the examples across many seeds and fail on any lint error, any square-button risk, a missing footer or unsubscribe link, or too many identical outputs. The fonts several looks use (Creepster, Fredoka and others) are web fonts, which only some clients load. Everywhere else the fallback shows, and I have only viewed the looks in Chrome.
 
 ## See it
 
@@ -86,7 +107,7 @@ The agent asks for your postal address and the link the button should go to, bui
 ```bash
 git clone https://github.com/SaadM98/The-Email-Forge && cd The-Email-Forge
 npm run dev          # opens the live preview for the Pine Tea example. No install needed.
-npm test             # 38 tests
+npm test             # 66 tests
 ```
 
 ## The preview page
@@ -94,6 +115,7 @@ npm test             # 38 tests
 A single self-contained page. No framework, no server beyond a local one that watches your files.
 
 - **Desktop and Phone** widths.
+- **Shuffle design**: another layout for the same words. The design seed shows at the bottom, so a layout you like can be kept.
 - **Edit text**: switch it on, click anywhere in the email and type. The preview is the editor.
 - **Copy email** copies the *rendered* email, including anything you typed, as rich text. It leaves out the hidden preview line and Outlook-only code that show up as blank gaps and warped buttons when pasted into a visual editor.
 - **Copy subject** and **Copy preview text**, both editable above the email, with character counts.
@@ -172,6 +194,8 @@ This is everything an agent writes. No HTML anywhere:
 }
 ```
 
+Optional: `"design": { "seed": "k7m2x9" }` keeps a layout; leave it out and each build is different.
+
 Links can be `@call` (your booking link, with tracking tags added), `@site/path` (a page on your own site), or any full address or merge tag.
 Bold is `**like this**`, a line break is `\n`. Anything else is escaped, so a model cannot inject markup by accident.
 
@@ -192,7 +216,7 @@ Every rule here exists because a real email broke. They are written up, with wha
 
 | | |
 | --- | --- |
-| Builds, checks and the 17 blocks | 38 automated tests, including snapshot tests of the example emails |
+| Builds, checks, the 18 blocks, the layout designs and the looks | 66 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
 | Brand extraction | A real-browser test against a local page, plus the 10-site run above |
 | Copy email | Clipboard contents captured and inspected in Chrome: rendered rich text, edits included, no preview line, no comments |
 | Layout | Rendered in Chrome at desktop and phone widths |
@@ -221,7 +245,7 @@ SKILL.md                 the workflow an agent follows
 AGENTS.md                the same, for agents that read AGENTS.md
 components/              the blocks, theme and layout. The only code that writes HTML
 scripts/extract-brand.js measure a site into brand.json (+ extract/ for the probe, deriving and colour maths)
-scripts/build.js         brand.json + brief.json -> email.html, paste.html, email.txt, preview.html
+scripts/build.js         brand.json + brief.json -> email.html, paste.html, email.txt, preview.html (new design each run, --seed to repeat one)
 scripts/serve.js         live preview on localhost
 scripts/lint.js          the checks
 examples/                a real brand (Realtics) and a fictional one (Pine Tea Co.)

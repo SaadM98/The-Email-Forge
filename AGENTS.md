@@ -12,6 +12,9 @@ The full workflow is in [SKILL.md](SKILL.md). Follow it. In short:
 3. Write `brief.json` using the blocks in [references/blocks.md](references/blocks.md) and the advice in
    [references/writing-guide.md](references/writing-guide.md). Plain text only, never HTML.
 4. `node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open` opens a live preview. Edit the brief and it updates.
+   Every email gets a fresh seed that sets its look (palette, type, shapes) and layout, shown in the preview. Set `look` in the brief from the feel
+   the user asks for (read [references/looks.md](references/looks.md)). "Shuffle look" tries another; `design.seed` keeps one.
+   Also vary the blocks you choose and their order, so two emails do not share a skeleton.
    The user can also click into the email and type.
 5. Fix every ERROR the build reports. Tell the user about warnings.
 6. The user clicks **Copy email** and pastes into their sender. Never send anything yourself.

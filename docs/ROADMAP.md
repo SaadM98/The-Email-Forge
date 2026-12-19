@@ -30,3 +30,11 @@ Not read yet: other skills may already do part of this. Re-check before launch.
 - Phase 3 done: live-edit preview page with rendered copy, subject copy, live reload.
 - Phase 4 partly done: `SKILL.md` and `AGENTS.md` written, used only in Claude Code. Evaluation set against a plain agent not run. Codex and Grok Build not tested.
 - Phase 5 not started: real-inbox screenshots (Gmail, Apple Mail, Outlook), launch post.
+
+## Update (2026-12-19, later still): looks
+- A look is the whole visual identity: palette, fonts, radii, heading and button style, frame and an ornament. Twelve generic presets, six brand-true moods, and custom looks derived from three colours. Contrast is measured and repaired. `look` in the brief or `--look` sets one; a seed picks one when none is set; a themed look still varies by accent and layout.
+- Not done: more presets, image-led looks, and testing the web fonts in real clients. Looks were viewed in Chrome only.
+
+## Update (2026-12-19, later): layout designs
+- Every build now picks a seeded layout design (header, hero, eyebrow, stats, steps, cards, offer, signoff, closing, footer, spacing, headline scale) over a fixed brand, so repeated emails no longer share one skeleton. `--seed` and `brief.design` repeat or pin a design; the live preview has Shuffle design.
+- Not done: more block types, image-led variants, and a design review by someone other than the author. Variants were viewed in Chrome only.

@@ -56,15 +56,29 @@ Read `references/writing-guide.md` first, then pick blocks from `references/bloc
 Plain text only. `**bold**` and `\n` are the only formatting. One goal, one primary action, six or fewer content blocks, no invented facts.
 Give the user three subject lines and say which you would send.
 
+**Choose the look.** A *look* is the whole visual identity of the email: palette, type, shapes, heading and button style.
+Ask what feel the user wants ("like Apple", "dark and spooky", "festive", "a clown birthday party") and set `"look"` in the
+brief. Read `references/looks.md` for the presets, the words that map to each, and how to write a custom look from three colours.
+Leave `look` out when they say nothing: each build then gets a different brand-true mood. Use `"look": "brand"` only when they
+want the site's exact styling. A look never changes the brand name, logo, links or address.
+
+**Make it different from the last one.** Every build already gets a fresh look and layout design (see step 4), but the emails also
+look alike when the structure repeats. Vary which blocks you choose and in what order. Do not open every email with the same
+hero, stats and offer sequence. Lead with a quote, a short letter, an offer or a timeline when it fits the goal. If you built
+an earlier email in this session, change the composition, not just the words.
+
 ## 4. Preview and edit
 ```bash
 node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open
 ```
-Opens a live preview. When you edit `brief.json` the page updates by itself. The user can also switch on **Edit text** and click
+Opens a live preview. Each run picks a fresh seed, which sets the look and the layout together. The bottom of the page shows
+them, for example `spooky · Design k7m2x9`. When you edit `brief.json` the page updates by itself and the design does not
+change. **Shuffle look** tries another look and layout for the same words. A look you set in the brief stays in its theme but
+varies its accent and layout. To keep one exact email, put `"design": { "seed": "k7m2x9" }` in the brief. Never tell the user two emails will match, and never pin a seed unless they like it. The user can also switch on **Edit text** and click
 into the email to type, and the page shows the result. If the brief has an error the last good version stays on screen with the
 problem shown above it.
 
-For files instead: `node scripts/build.js --brand … --brief … --out out/email --check-urls` writes `email.html`, `paste.html`,
+For files instead: `node scripts/build.js --brand … --brief … --out out/email --check-urls` (add `--seed <text>` to repeat an email, `--look <name>` to try a look) writes `email.html`, `paste.html`,
 `email.txt`, `email.json` and a standalone `preview.html`.
 
 ## 5. Fix and check

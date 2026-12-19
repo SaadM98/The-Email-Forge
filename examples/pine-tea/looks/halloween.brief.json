@@ -1,0 +1,19 @@
+{
+  "subject": "You're invited: a very small, very spooky tea party",
+  "preheader": "October 31, one table, twelve chairs. Come as something strange.",
+  "reason": "You're receiving this because you signed up at pine-tea.example.",
+  "campaign": "halloween-party",
+  "look": "spooky",
+  "blocks": [
+    { "type": "hero", "eyebrow": "Halloween tea party", "title": "Come for the tea.\nStay for the ghosts.", "sub": "Hi {{first_name}}, we are hosting a tiny Halloween tea party at the shop. Costumes are encouraged, pumpkin chai is unlimited.", "primary": { "label": "Save my seat", "url": "@call" } },
+    { "type": "divider" },
+    { "type": "timeline", "label": "The details", "title": "One night only", "items": [
+      { "tag": "Oct 31", "title": "Doors at 7pm", "body": "Warm cups and a haunted blend waiting at every seat." },
+      { "tag": "8pm", "title": "The tasting", "body": "Three dark teas, one terrible story each." },
+      { "tag": "9pm", "title": "Costume vote", "body": "Best costume takes home a tin of the blend." }
+    ] },
+    { "type": "offer", "label": "For guests", "title": "Free tin for the best costume", "body": "Show your RSVP at the door.", "primary": { "label": "RSVP", "url": "@call" } },
+    { "type": "signoff", "body": "Only twelve chairs, so reply soon. Bring a friend if you dare." },
+    { "type": "closing", "title": "Twelve chairs. One night.", "sub": "Your seat is held for 24 hours after you RSVP.", "primary": { "label": "Save my seat", "url": "@call" } }
+  ]
+}

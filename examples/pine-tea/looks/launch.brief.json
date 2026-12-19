@@ -1,0 +1,16 @@
+{
+  "subject": "Meet Pine Tea Subscriptions",
+  "preheader": "Your favourite blends, delivered when you want them.",
+  "reason": "You're receiving this because you signed up at pine-tea.example.",
+  "campaign": "subscriptions-launch",
+  "look": "product",
+  "blocks": [
+    { "type": "hero", "eyebrow": "New", "title": "Tea, on your schedule.", "sub": "Pine Tea Subscriptions. Choose your blends, choose your pace, pause any time.", "primary": { "label": "Start a subscription", "url": "@call" }, "secondary": { "label": "How it works", "url": "@site/subscribe" } },
+    { "type": "stats", "items": [ { "value": "48h", "label": "from packing\nto your door" }, { "value": "100%", "label": "loose leaf" }, { "value": "0", "label": "contracts" } ] },
+    { "type": "pair", "items": [
+      { "label": "Flexible", "title": "Skip or pause in one tap", "body": "Going away? Pause for a month and pick up where you left off." },
+      { "label": "Fresh", "title": "Packed when you order", "body": "Leaf leaves the grower, then our shelf, then you. Nothing sits." }
+    ] },
+    { "type": "closing", "title": "Your first box ships free.", "sub": "Pick two blends and we will take care of the rest.", "primary": { "label": "Start a subscription", "url": "@call" } }
+  ]
+}

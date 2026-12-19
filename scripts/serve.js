@@ -9,6 +9,7 @@ const http = require('http');
 const path = require('path');
 const { execFile } = require('child_process');
 const { buildEmail } = require('./build');
+const { newSeed } = require('../components/variants');
 const { renderPreview, previewData } = require('./preview');
 
 const POLL_MS = 300;
@@ -18,8 +19,10 @@ function flag(args, name, fallback = null) {
   return i === -1 ? fallback : args[i + 1];
 }
 
-function createServer({ brandPath, briefPath }) {
+function createServer({ brandPath, briefPath, seed = null }) {
   const clients = new Set();
+  let designSeed = seed || newSeed();
+  let pinned = false;
   let lastGood = null;
   let current = null;
 
@@ -27,7 +30,8 @@ function createServer({ brandPath, briefPath }) {
     try {
       const brand = JSON.parse(fs.readFileSync(brandPath, 'utf8'));
       const brief = JSON.parse(fs.readFileSync(briefPath, 'utf8'));
-      lastGood = { ...buildEmail(brand, brief), brandName: brand.name };
+      pinned = Boolean(brief.design && brief.design.seed !== undefined && brief.design.seed !== '');
+      lastGood = { ...buildEmail(brand, brief, { seed: designSeed }), brandName: brand.name };
       current = { ...lastGood, error: null };
     } catch (error) {
       const placeholder = {
@@ -40,6 +44,16 @@ function createServer({ brandPath, briefPath }) {
   }
 
   const server = http.createServer((req, res) => {
+    if (req.method === 'POST' && req.url === '/shuffle') {
+      // A custom header makes browsers preflight a cross-site request, which this server never answers, so only this page can shuffle.
+      if (req.headers['x-forge'] !== '1') { res.writeHead(403).end(); return; }
+      res.setHeader('Content-Type', 'application/json');
+      if (pinned) { res.writeHead(409).end(JSON.stringify({ error: 'This brief pins design.seed. Remove it from the brief to shuffle.' })); return; }
+      designSeed = newSeed();
+      rebuild();
+      res.writeHead(current && current.error ? 409 : 200).end(JSON.stringify({ seed: designSeed, error: current && current.error }));
+      return;
+    }
     if (req.method !== 'GET') { res.writeHead(405).end(); return; }
     if (req.url === '/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
@@ -58,6 +72,7 @@ function createServer({ brandPath, briefPath }) {
       res.end(renderPreview({ ...current, live: true }));
       return;
     }
+    if (req.url === '/favicon.ico') { res.writeHead(204).end(); return; }
     res.writeHead(404).end('Not found');
   });
 
@@ -84,7 +99,7 @@ if (require.main === module) {
     process.stderr.write('Usage: node scripts/serve.js --brand brand.json --brief brief.json [--port 4173] [--open]\n');
     process.exit(2);
   }
-  const server = createServer({ brandPath: path.resolve(brandPath), briefPath: path.resolve(briefPath) });
+  const server = createServer({ brandPath: path.resolve(brandPath), briefPath: path.resolve(briefPath), seed: flag(args, '--seed') });
   server.listen(port, '127.0.0.1', () => {
     const url = `http://127.0.0.1:${port}/`;
     process.stdout.write(`Live preview: ${url}\nWatching ${briefPath} and ${brandPath}. Press Ctrl+C to stop.\n`);

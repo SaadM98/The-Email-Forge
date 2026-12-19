@@ -23,6 +23,7 @@ const BLOCK_FIELDS = {
   steps: ['label', 'title', 'items'],
   offer: ['title'],
   button: [],
+  divider: [],
   signoff: ['body'],
   closing: ['title', 'sub'],
 };
@@ -97,6 +98,9 @@ function checkBlock(brand, block, index, errors) {
   }
 }
 
+const { validateDesign } = require('../components/variants');
+const { validateLook } = require('../components/looks');
+
 function validateBrief(brief, brand) {
   const errors = [];
   if (!brief || typeof brief !== 'object') return ['brief.json must be a JSON object.'];
@@ -105,6 +109,8 @@ function validateBrief(brief, brand) {
     errors.push('brief.blocks must be a non-empty list.');
     return errors;
   }
+  errors.push(...validateDesign(brief.design));
+  errors.push(...validateLook(brief.look));
   brief.blocks.forEach((block, i) => checkBlock(brand, block, i, errors));
   if (!brief.blocks.some((b) => b && b.type === 'hero')) errors.push('brief needs one hero block.');
   return errors;

@@ -1,0 +1,19 @@
+{
+  "subject": "A little warmth for the long nights",
+  "preheader": "Our winter blends are here, with free shipping on gift boxes.",
+  "reason": "You're receiving this because you signed up at pine-tea.example.",
+  "campaign": "winter-blends",
+  "look": "festive",
+  "blocks": [
+    { "type": "hero", "eyebrow": "Winter blends", "title": "Steep something\nwarm this winter", "sub": "Hi {{first_name}}, four small-batch blends for short days, plus gift boxes that ship free.", "primary": { "label": "Shop winter blends", "url": "@call" } },
+    { "type": "grid", "label": "This season", "title": "Four blends worth gathering for", "items": [
+      { "title": "Spruce and Honey", "body": "Soft pine, wildflower honey, a little orange peel." },
+      { "title": "Cedar Chai", "body": "Black tea, cardamom and clove, slow and spiced." },
+      { "title": "Midnight Mint", "body": "Peppermint with dark chocolate leaf. Caffeine free." },
+      { "title": "Fireside Oolong", "body": "Roasted oolong with a trace of smoke." }
+    ] },
+    { "type": "divider" },
+    { "type": "offer", "label": "Gift boxes", "title": "Free shipping on every gift box", "body": "Order by December 15 and it arrives before the holidays.", "code": "WARMTH", "primary": { "label": "Choose a gift box", "url": "@call" } },
+    { "type": "signoff", "body": "Wishing you slow mornings and full pots." }
+  ]
+}

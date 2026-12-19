@@ -67,11 +67,37 @@ Keep the title under 10 words. One primary button.
 ### `button`
 `primary` (required), `secondary`. A standalone call to action between sections.
 
+### `divider`
+No fields. A quiet break between sections: the look's emoji ornament three times, or a hairline when the look has none. Use it once, before the middle of a longer email.
+
 ### `signoff`
 `body`. A lead line, then the sender's name and title from `brand.signature`.
 
 ### `closing`
 `title`, `sub`, `primary`, `secondary`. The last call to action before the footer. Repeat the hero's goal, not a new one.
+
+## Design settings (optional `design` object in the brief)
+
+The brand is fixed. These change the layout. Leave `design` out and every build picks a new random one. Give `seed` to repeat one,
+or name individual settings to pin them. Unnamed settings still vary.
+
+| Setting | Values | What it changes |
+| --- | --- | --- |
+| `seed` | any text | Repeats a whole design. Printed after every build |
+| `header` | `split`, `center` | Logo left with the header button, or centred alone |
+| `hero` | `center`, `left`, `panel`, `block` | Headline open and centred, left-aligned, on a tinted card, or on a full-width band in the accent colour (falls back to a card when the look has no accent that text can sit on) |
+| `eyebrow` | `pill`, `text` | Small label above the headline as a pill or spaced capitals |
+| `stats` | `panel`, `rule`, `tiles` | Numbers on one panel, between two rules, or as separate tiles |
+| `steps` | `circles`, `numerals`, `rule` | Circled numbers, large numerals, or ruled rows |
+| `cards` | `filled`, `plain` | Cards on a tint, or text between hairlines |
+| `offer` | `ink`, `panel`, `outline` | Dark banner, tinted card, or outline |
+| `signoff` | `plain`, `panel` | Name and line open, or on a tinted card |
+| `closing` | `center`, `panel`, `band` | Open, tinted card, or dark band |
+| `footer` | `card`, `plain` | Dark card, or plain under a hairline |
+| `density` | `0.8`, `1`, `1.2` | Spacing between sections |
+| `scale` | `0.9`, `1`, `1.1` | Headline size |
+
+`"seed": "classic"` is the original centred layout. A seeded pick never puts two tinted panels back to back; an explicit setting is never changed.
 
 ## Choosing blocks
 
@@ -85,3 +111,5 @@ Keep the title under 10 words. One primary button.
 | Case study | hero, quote, stats, closing |
 
 Six or fewer content blocks. If it does not fit one clear goal, it is two emails.
+
+These orders are starting points, not a template. Swap a block, drop one, or start with a `quote` or `offer` so a run of emails does not share one skeleton.

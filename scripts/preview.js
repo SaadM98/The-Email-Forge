@@ -25,6 +25,7 @@ const STYLE = `
   .btn:hover{border-color:#bdb8b2}
   .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
   .btn.dark:hover{background:#2a2a2a}
+  .seed{color:var(--muted);font-size:13px}
   .seg{display:inline-flex;background:#ebe8e4;border-radius:999px;padding:3px}
   .seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--muted)}
   .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -85,6 +86,7 @@ const SCRIPT = `
     else if (errors) { state.className = 'state err'; state.textContent = errors + ' problem' + (errors > 1 ? 's' : '') + ' to fix'; }
     else { state.className = 'state warn'; state.textContent = warns + ' suggestion' + (warns > 1 ? 's' : ''); }
     $('toggle-list').style.display = data.findings.length ? '' : 'none';
+    var seedEl = $('seed'); if (seedEl) seedEl.textContent = data.design ? (data.look ? data.look.name + ' \u00b7 ' : '') + 'Design ' + data.design.seed : '';
   }
 
   function load(next) {
@@ -163,6 +165,15 @@ const SCRIPT = `
   };
   $('reset').onclick = function () { load(data); say('Edits cleared.'); };
 
+  var shuffleBtn = $('shuffle');
+  if (!data.live) shuffleBtn.style.display = 'none';
+  shuffleBtn.onclick = function () {
+    fetch('/shuffle', { method: 'POST', headers: { 'X-Forge': '1' } }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); }).then(function (res) {
+      if (!res.ok) { say(res.body.error || 'Could not shuffle.'); return; }
+      say('New look ' + res.body.seed + '.');
+    }, function () { say('Could not reach the preview server.'); });
+  };
+
   load(data);
 
   if (data.live && window.EventSource) {
@@ -180,6 +191,8 @@ const SCRIPT = `
 /** What the page needs to draw itself. Also served as /state.json for live updates. */
 function previewData({ html, paste, text, meta, findings, live = false, error = null }) {
   return {
+    design: meta.design || null,
+    look: meta.look || null,
     html,
     paste,
     text,
@@ -206,6 +219,7 @@ function renderPreview({ brandName, ...rest }) {
   <div class="mark">The Email Forge<span>${plain(brandName)}</span></div>
   <div class="seg"><button id="desk" aria-pressed="true">Desktop</button><button id="phone" aria-pressed="false">Phone</button></div>
   <label class="switch"><input type="checkbox" id="edit"> Edit text</label>
+  <button class="btn" id="shuffle" title="Try a different look and layout for the same words">Shuffle look</button>
   <button class="btn" id="c-subject">Copy subject</button>
   <button class="btn dark" id="c-email">Copy email</button>
 </div></header>
@@ -222,6 +236,7 @@ function renderPreview({ brandName, ...rest }) {
 <div id="list"></div>
 <div class="foot"><div class="chip">
   <span class="state" id="state"></span>
+  <span class="seed" id="seed" title="Put the seed in brief.design.seed to keep this exact email"></span>
   <button class="mini btn" id="toggle-list" style="padding:4px 10px">Details</button>
   <span class="more"><button id="c-html">Copy HTML code</button><button id="c-text">Copy plain text</button></span>
 </div></div>

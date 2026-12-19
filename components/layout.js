@@ -6,7 +6,11 @@ const { plain, attr } = require('./util');
 const PREHEADER_PADDING = '&nbsp;&zwnj;'.repeat(60);
 
 function page(theme, { subject, preheader, rows }) {
-  const { C, brand } = theme;
+  const { C, S, R, brand } = theme;
+  // A card frame puts the email on a coloured canvas. Otherwise the page and the email share one background.
+  const card = S.frame === 'card';
+  const canvas = card ? (C.page || C.bg) : C.bg;
+  const track = (size) => (S.headTrack === -0.02 ? (size * -0.02).toFixed(2) : (size * S.headTrack).toFixed(2));
   const fontLink = brand.fonts && brand.fonts.googleCss
     ? `<link href="${attr(brand.fonts.googleCss)}" rel="stylesheet">\n`
     : '';
@@ -31,8 +35,8 @@ ${fontLink}<style type="text/css">
     .w{width:100%!important;max-width:100%!important;}
     .px{padding-left:16px!important;padding-right:16px!important;}
     .hero{padding-top:44px!important;}
-    .h1{font-size:34px!important;line-height:40px!important;letter-spacing:-0.68px!important;}
-    .h2c{font-size:32px!important;line-height:38px!important;letter-spacing:-0.64px!important;}
+    .h1{font-size:34px!important;line-height:40px!important;letter-spacing:${track(34)}px!important;}
+    .h2c{font-size:32px!important;line-height:38px!important;letter-spacing:${track(32)}px!important;}
     .btn-cell{display:block!important;width:100%!important;padding:0 0 8px 0!important;}
     .stack{display:block!important;width:100%!important;padding:0 0 8px 0!important;}
     .foot{padding-left:22px!important;padding-right:22px!important;}
@@ -41,12 +45,12 @@ ${fontLink}<style type="text/css">
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background-color:${C.bg};">
-<div data-preheader="true" style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${C.bg};">${plain(preheader)}${PREHEADER_PADDING}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.bg}" style="background-color:${C.bg};">
-<tr><td align="center">
+<body style="margin:0;padding:0;background-color:${canvas};">
+<div data-preheader="true" style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${canvas};">${plain(preheader)}${PREHEADER_PADDING}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${canvas}" style="background-color:${canvas};">
+<tr><td align="center"${card ? ' style="padding:28px 12px;"' : ''}>
 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-<table class="w" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<table class="w" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"${card ? ` bgcolor="${C.bg}"` : ''} style="width:600px;max-width:600px;${card ? `background-color:${C.bg};border-radius:${R.image}px;` : ''}">
 ${rows.join('\n')}
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
