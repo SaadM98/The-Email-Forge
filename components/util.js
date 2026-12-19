@@ -70,4 +70,16 @@ function linkResolver(brand, campaign) {
   };
 }
 
-module.exports = { esc, attr, text, plain, assetUrl, linkResolver };
+/** Relative luminance of a #RRGGBB colour, 0 (black) to 1 (white). */
+function luminance(hex) {
+  const channel = (i) => {
+    const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
+}
+
+/** True when text on this background needs to be light. */
+const isDark = (hex) => luminance(hex) < 0.18;
+
+module.exports = { esc, attr, text, plain, assetUrl, linkResolver, luminance, isDark };

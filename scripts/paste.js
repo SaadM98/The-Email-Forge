@@ -9,7 +9,7 @@
 function toPaste(html) {
   const body = (html.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [null, html])[1];
   return body
-    .replace(/<div style="display:none;[^"]*mso-hide:all[^"]*">[\s\S]*?<\/div>/i, '')
+    .replace(/<div data-preheader="true"[^>]*>[\s\S]*?<\/div>/i, '')
     .replace(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/\n{2,}/g, '\n')

@@ -14,7 +14,7 @@ function button(theme, label, href, kind) {
   const primary = kind === 'primary';
   const bg = primary ? C.buttonBg : C.bg;
   const fg = primary ? C.buttonText : C.ink;
-  const border = primary ? C.buttonBg : C.border;
+  const border = primary ? C.buttonBg : kind === 'inverse' ? C.bg : C.border;
   const width = Math.round(label.length * 8.6 + 52);
   const safeLabel = esc(label);
   const url = attr(href);
@@ -26,10 +26,10 @@ function button(theme, label, href, kind) {
 }
 
 /** Outlined secondary button on the left, filled primary on the right. Either may be omitted. */
-function buttonRow(theme, resolve, secondary, primary) {
+function buttonRow(theme, resolve, secondary, primary, inverse = false) {
   const cells = [];
   if (secondary) cells.push(button(theme, secondary.label, resolve(secondary.url), 'outline'));
-  if (primary) cells.push(button(theme, primary.label, resolve(primary.url), 'primary'));
+  if (primary) cells.push(button(theme, primary.label, resolve(primary.url), inverse ? 'inverse' : 'primary'));
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>${cells.join('')}</tr></table>`;
 }
 

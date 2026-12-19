@@ -1,0 +1,46 @@
+{
+  "subject": "Run your whole back office from one place",
+  "preheader": "Deals, trust, commissions and compliance in the Realtics Office, with real numbers and four steps to start.",
+  "reason": "You're receiving this because you're on the Realtics contact list.",
+  "campaign": "showcase",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "For brokerages",
+      "title": "One calm, organised\nback office",
+      "sub": "Hi {{broker_name}}, Realtics Office puts deals, trust, commissions and compliance in one place, filled in from your agents' paperwork.",
+      "secondary": { "label": "See the Office", "url": "@site/product" },
+      "primary": { "label": "Book a call with me", "url": "@call" },
+      "note": "30 minutes. I'll walk you through the Office live."
+    },
+    { "type": "image", "src": "email-hero-office-sky.jpg", "alt": "Realtics Office: commissions, trust and Ask Raie", "url": "@site/product" },
+    {
+      "type": "stats",
+      "items": [
+        { "value": "5", "label": "banks supported for\nmonthly reconciliation" },
+        { "value": "6", "label": "steps on every deal,\none button for the next" },
+        { "value": "$0", "label": "exit fee. Month to month,\npriced by agent count" }
+      ]
+    },
+    {
+      "type": "steps",
+      "label": "Getting started",
+      "title": "Set up in four steps",
+      "items": [
+        { "title": "Invite your agents", "body": "Invite agents by email and approve each one before they join." },
+        { "title": "Import your roster", "body": "Raie reads your roster spreadsheet or PDF and you check it before it is saved." },
+        { "title": "Move in", "body": "Bring over agents, year-to-date numbers, open deals and trust balances." },
+        { "title": "Reconcile monthly", "body": "Upload your bank statement and matches are found. The broker signs each one." }
+      ]
+    },
+    { "type": "button", "primary": { "label": "Book a call with me", "url": "@call" }, "secondary": { "label": "See pricing", "url": "@site/pricing" } },
+    { "type": "signoff", "body": "Reply to this email with any question and it comes straight to me." },
+    {
+      "type": "closing",
+      "title": "Run your whole brokerage\nfrom one calm, organised office",
+      "sub": "Join the Ontario brokerages moving their back office to Realtics.",
+      "secondary": { "label": "See the Office", "url": "@site/product" },
+      "primary": { "label": "Book a call with me", "url": "@call" }
+    }
+  ]
+}

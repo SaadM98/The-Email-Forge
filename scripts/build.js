@@ -12,6 +12,8 @@ const { BLOCKS, header, footer } = require('../components/blocks');
 const { page } = require('../components/layout');
 const { validateBrand, validateBrief } = require('./validate');
 const { toPaste } = require('./paste');
+const { toPlainText } = require('./plaintext');
+const { renderPreview } = require('./preview');
 const { lintEmail, checkUrls, formatFindings } = require('./lint');
 
 /** Pure function: no files, no network. Used by the CLI, the tests and any front end. */
@@ -30,7 +32,9 @@ function buildEmail(brand, brief) {
     footer(theme, brief),
   ];
   const html = page(theme, { subject: brief.subject, preheader: brief.preheader, rows });
-  return { html, paste: toPaste(html), meta: { subject: brief.subject, preheader: brief.preheader, campaign: brief.campaign || null } };
+  const meta = { subject: brief.subject, preheader: brief.preheader, campaign: brief.campaign || null };
+  const findings = lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand });
+  return { html, paste: toPaste(html), text: toPlainText(brand, brief), meta, findings };
 }
 
 function readJson(file, label) {
@@ -56,14 +60,15 @@ async function main(args) {
   }
   const brand = readJson(brandPath, 'brand');
   const brief = readJson(briefPath, 'brief');
-  const { html, paste, meta } = buildEmail(brand, brief);
-  const findings = lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand });
+  const { html, paste, text, meta, findings } = buildEmail(brand, brief);
   if (args.includes('--check-urls')) findings.push(...await checkUrls(html));
   const bytes = Buffer.byteLength(html);
 
   fs.mkdirSync(path.resolve(outDir), { recursive: true });
   fs.writeFileSync(path.join(outDir, 'email.html'), html);
   fs.writeFileSync(path.join(outDir, 'paste.html'), `${paste}\n`);
+  fs.writeFileSync(path.join(outDir, 'email.txt'), text);
+  fs.writeFileSync(path.join(outDir, 'preview.html'), renderPreview({ html, paste, text, meta, findings, brandName: brand.name }));
   fs.writeFileSync(path.join(outDir, 'email.json'), `${JSON.stringify({ ...meta, bytes, findings }, null, 2)}\n`);
 
   process.stdout.write(`Built ${path.join(outDir, 'email.html')} (${Math.round(bytes / 1024)} KB)\nSubject: ${meta.subject}\n${formatFindings(findings)}\n`);

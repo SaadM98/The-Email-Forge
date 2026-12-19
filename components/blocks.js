@@ -2,7 +2,7 @@
 // The block library. Each block takes (theme, resolve, spec) and returns one or more <tr> rows.
 // A brief is an ordered list of these blocks; the model chooses and fills them, it never writes table HTML.
 
-const { esc, attr, text, assetUrl } = require('./util');
+const { esc, attr, text, assetUrl, isDark } = require('./util');
 const P = require('./primitives');
 
 const BLOCKS = {};
@@ -11,13 +11,19 @@ const BLOCKS = {};
 function header(theme, resolve) {
   const { C, SANS, R, brand } = theme;
   const cta = brand.headerCta;
-  const logoWidth = (brand.logo && brand.logo.width) || 109;
+  const logo = brand.logo || {};
+  const logoWidth = logo.width || 109;
+  // A dark brand needs the light logo in the header; otherwise use the logo made for light backgrounds.
+  const logoSrc = isDark(C.bg) && logo.light ? logo.light : (logo.dark || logo.light);
+  const mark = logoSrc
+    ? `<img src="${attr(logoSrc)}" width="${logoWidth}" alt="${attr(brand.name)}" style="display:block;width:${logoWidth}px;height:auto;border:0;">`
+    : `<span style="font-family:${theme.SERIF};font-size:26px;line-height:30px;letter-spacing:-0.5px;color:${C.ink};">${esc(brand.name)}</span>`;
   const button = cta
     ? `<td align="right"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right"><tr><td align="center" bgcolor="${C.buttonBg}" style="border-radius:${R.button}px;background-color:${C.buttonBg};"><a href="${attr(resolve(cta.url, cta.campaign || 'header'))}" target="_blank" style="display:inline-block;padding:9px 18px;font-family:${SANS};font-size:15px;line-height:21px;color:${C.buttonText};text-decoration:none;background-color:${C.buttonBg};border-radius:${R.button}px;">${esc(cta.label)}</a></td></tr></table></td>`
     : '';
   return `<tr><td class="px" style="padding:24px 24px 0 24px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-    <td align="left"><a href="${attr(brand.url)}" target="_blank"><img src="${attr(brand.logo.dark)}" width="${logoWidth}" alt="${attr(brand.name)}" style="display:block;width:${logoWidth}px;height:auto;border:0;"></a></td>
+    <td align="left"><a href="${attr(brand.url)}" target="_blank" style="text-decoration:none;">${mark}</a></td>
     ${button}
   </tr></table>
 </td></tr>`;
@@ -124,6 +130,59 @@ BLOCKS.posts = (theme, resolve, b) => {
   return P.section(`${P.label(theme, b.label)}${P.heading(theme, b.title)}${P.gap(28)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>`, b.top);
 };
 
+/** Two to four headline numbers side by side on a panel. */
+BLOCKS.stats = (theme, _resolve, b) => {
+  const { C, SERIF, SANS, R } = theme;
+  const width = Math.floor(100 / b.items.length);
+  const cells = b.items.map((item) => `<td class="stack" width="${width}%" valign="top" align="center" style="padding:6px 4px;">
+    <p style="margin:0;font-family:${SERIF};font-size:40px;line-height:44px;letter-spacing:-0.8px;color:${C.ink};">${esc(item.value)}</p>
+    <p style="margin:6px 0 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.muted};">${text(theme, item.label)}</p>
+  </td>`).join('');
+  return P.section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.panel}" style="background-color:${C.panel};border-radius:${R.card}px;"><tr><td style="padding:28px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>
+</td></tr></table>`, b.top === undefined ? 56 : b.top);
+};
+
+/** A customer quote on a panel. */
+BLOCKS.quote = (theme, _resolve, b) => {
+  const { C, SERIF, SANS, R } = theme;
+  return P.section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.panel}" style="background-color:${C.panel};border-radius:${R.card}px;"><tr><td style="padding:32px 32px 30px 32px;">
+  <p style="margin:0;font-family:${SERIF};font-size:24px;line-height:33px;letter-spacing:-0.3px;color:${C.ink};">&ldquo;${text(theme, b.quote)}&rdquo;</p>
+  <p style="margin:20px 0 0 0;font-family:${SANS};font-size:15px;line-height:21px;color:${C.ink};">${esc(b.name)}</p>
+  ${b.role ? `<p style="margin:2px 0 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.muted};">${esc(b.role)}</p>` : ''}
+</td></tr></table>`, b.top === undefined ? 56 : b.top);
+};
+
+/** A numbered list of steps. */
+BLOCKS.steps = (theme, _resolve, b) => {
+  const { C, SANS } = theme;
+  const rows = b.items.map((item, index) => `<tr>
+  <td width="52" valign="top" style="padding:14px 0;"><span style="display:inline-block;width:32px;height:32px;line-height:32px;border-radius:32px;background-color:${C.panel};color:${C.ink};text-align:center;font-family:${SANS};font-size:15px;font-weight:600;">${index + 1}</span></td>
+  <td valign="top" style="padding:14px 0;"><p style="margin:0 0 4px 0;font-family:${SANS};font-size:19px;line-height:26px;color:${C.ink};">${text(theme, item.title)}</p><p style="margin:0;font-family:${SANS};font-size:15px;line-height:23px;color:${C.text};">${text(theme, item.body)}</p></td>
+</tr>`).join('');
+  return P.section(`${P.label(theme, b.label)}${P.heading(theme, b.title)}${P.gap(20)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>`, b.top);
+};
+
+/** A high-contrast offer banner: headline, optional code, one button. */
+BLOCKS.offer = (theme, resolve, b) => {
+  const { C, SERIF, SANS, R } = theme;
+  const code = b.code
+    ? `<p style="margin:22px 0 0 0;"><span style="display:inline-block;border:1px dashed ${C.bg};border-radius:8px;padding:8px 16px;font-family:'Courier New',monospace;font-size:18px;line-height:24px;letter-spacing:2px;color:${C.bg};">${esc(b.code)}</span></p>`
+    : '';
+  return P.section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.ink}" style="background-color:${C.ink};border-radius:${R.image}px;"><tr><td align="center" style="padding:44px 28px 44px 28px;text-align:center;">
+  ${b.label ? `<p style="margin:0 0 14px 0;font-family:${SANS};font-size:14px;line-height:21px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:${C.bg};">${esc(b.label)}</p>` : ''}
+  <h2 style="margin:0;font-family:${SERIF};font-weight:400;font-size:34px;line-height:40px;letter-spacing:-0.68px;color:${C.bg};">${text(theme, b.title)}</h2>
+  ${b.body ? `<p style="margin:14px auto 0 auto;max-width:420px;font-family:${SANS};font-size:16px;line-height:24px;color:${C.bg};">${text(theme, b.body)}</p>` : ''}
+  ${code}
+  ${P.gap(26)}
+  ${P.buttonRow(theme, resolve, null, b.primary, true)}
+</td></tr></table>`, b.top === undefined ? 56 : b.top);
+};
+
+/** A standalone call to action. */
+BLOCKS.button = (theme, resolve, b) =>
+  `<tr><td class="px" align="center" style="padding:${b.top === undefined ? 40 : b.top}px 24px 0 24px;text-align:center;">${P.buttonRow(theme, resolve, b.secondary, b.primary)}</td></tr>`;
+
 /** The sign-off: a lead line, then the sender's name and title in the heading font. */
 BLOCKS.signoff = (theme, _resolve, b) => {
   const { C, SERIF, SANS, brand } = theme;
@@ -154,9 +213,14 @@ function footer(theme, brief) {
   const image = f.image
     ? `<tr><td style="font-size:0;line-height:0;border-radius:${R.image}px ${R.image}px 0 0;"><a href="${attr(brand.url)}" target="_blank"><img class="fluid" src="${attr(assetUrl(brand, f.image))}" width="552" alt="" style="display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:${R.image}px ${R.image}px 0 0;"></a></td></tr>`
     : '';
-  const logo = brand.logo.light
-    ? `<a href="${attr(brand.url)}" target="_blank"><img src="${attr(brand.logo.light)}" width="${brand.logo.lightWidth || 110}" alt="${attr(brand.name)}" style="display:block;width:${brand.logo.lightWidth || 110}px;height:auto;border:0;"></a>`
-    : '';
+  // A dark footer needs the light logo and a light footer needs the dark one. With no matching logo, use the brand name as text
+  // rather than a logo that cannot be seen.
+  const footerLogos = brand.logo || {};
+  const footerLogo = isDark(C.footerBg) ? footerLogos.light : footerLogos.dark;
+  const footerLogoWidth = isDark(C.footerBg) ? (footerLogos.lightWidth || 110) : (footerLogos.width || 109);
+  const logo = footerLogo
+    ? `<a href="${attr(brand.url)}" target="_blank"><img src="${attr(footerLogo)}" width="${footerLogoWidth}" alt="${attr(brand.name)}" style="display:block;width:${footerLogoWidth}px;height:auto;border:0;"></a>`
+    : `<p style="margin:0;font-family:${theme.SERIF};font-size:24px;line-height:28px;color:${C.footerText};">${esc(brand.name)}</p>`;
   const nav = (brand.nav || []).length
     ? `<p style="margin:22px 0 0 0;font-family:${SANS};font-size:14px;line-height:26px;color:${C.footerText};">${brand.nav.map(link).join(' &nbsp;&nbsp; ')}</p>`
     : '';
@@ -167,8 +231,8 @@ function footer(theme, brief) {
       ${logo}
       ${nav}
       <!-- FOOTER:START (if your sender appends its own legal footer, delete this block) -->
-      <p style="margin:26px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.muted};">${esc(f.legal)}</p>
-      <p style="margin:6px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.muted};">${text(theme, brief.reason)}</p>
+      <p style="margin:26px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.footerMuted};">${esc(f.legal)}</p>
+      <p style="margin:6px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.footerMuted};">${text(theme, brief.reason)}</p>
       <p style="margin:14px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.footerText};"><a href="{{unsubscribe_link}}" target="_blank" style="color:${C.footerText};text-decoration:underline;">Unsubscribe</a>${f.privacyUrl ? ` &nbsp;&nbsp; <a href="${attr(f.privacyUrl)}" target="_blank" style="color:${C.footerText};text-decoration:underline;">Privacy Policy</a>` : ''}</p>
       <!-- FOOTER:END -->
     </td></tr>

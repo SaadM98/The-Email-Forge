@@ -16,7 +16,7 @@ function createTheme(brand, campaign) {
     brand,
     campaign,
     C: Object.assign(
-      { buttonBg: colors.ink, buttonText: colors.bg, footerBg: '#000000', footerText: colors.bg },
+      { buttonBg: colors.ink, buttonText: colors.bg, footerBg: '#000000', footerText: colors.bg, footerMuted: colors.muted },
       colors,
     ),
     SERIF: stack(fonts.heading, SERIF_FALLBACK),

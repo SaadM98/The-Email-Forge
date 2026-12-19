@@ -1,0 +1,87 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+
+const { buildEmail } = require('../scripts/build');
+const { lintEmail } = require('../scripts/lint');
+const { validateBrief } = require('../scripts/validate');
+const { toPlainText } = require('../scripts/plaintext');
+const { BLOCK_TYPES } = require('../components/blocks');
+
+const EXAMPLES = path.join(__dirname, '..', 'examples', 'realtics');
+const brand = JSON.parse(fs.readFileSync(path.join(EXAMPLES, 'brand.json'), 'utf8'));
+const showcase = JSON.parse(fs.readFileSync(path.join(EXAMPLES, 'showcase.brief.json'), 'utf8'));
+
+const briefWith = (...blocks) => ({
+  subject: 'Test subject',
+  preheader: 'Test preview text.',
+  reason: 'You are receiving this because you signed up.',
+  campaign: 'test',
+  blocks: [{ type: 'hero', eyebrow: 'Test', title: 'Headline', sub: 'Sub line.', primary: { label: 'Go', url: '@call' } }, ...blocks],
+});
+
+test('the showcase example uses the new blocks, builds and passes every check', () => {
+  const { html, meta } = buildEmail(brand, showcase);
+  assert.deepStrictEqual(lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand }).filter((f) => f.level === 'error'), []);
+  for (const type of ['stats', 'steps', 'button']) assert.ok(showcase.blocks.some((b) => b.type === type), `showcase should use ${type}`);
+});
+
+test('every block type is covered by a plain-text version', () => {
+  const blocks = [
+    { type: 'stats', items: [{ value: '5', label: 'banks' }, { value: '6', label: 'steps' }] },
+    { type: 'quote', quote: 'Great.', name: 'Jo', role: 'Broker' },
+    { type: 'steps', label: 'Start', title: 'Four steps', items: [{ title: 'One', body: 'First.' }, { title: 'Two', body: 'Second.' }] },
+    { type: 'offer', title: 'Save', body: 'Today only.', code: 'SAVE20', primary: { label: 'Claim', url: '@call' } },
+    { type: 'button', primary: { label: 'Book', url: '@call' } },
+  ];
+  const text = toPlainText(brand, briefWith(...blocks));
+  for (const word of ['banks', 'Great.', 'Four steps', 'SAVE20', 'Book']) assert.ok(text.includes(word), `plain text should include ${word}`);
+  assert.ok(text.includes('{{unsubscribe_link}}'), 'plain text keeps the unsubscribe link');
+});
+
+test('stats needs two to four items', () => {
+  const one = validateBrief(briefWith({ type: 'stats', items: [{ value: '1', label: 'a' }] }), brand);
+  assert.ok(one.some((e) => /2 to 4/.test(e)));
+  const five = validateBrief(briefWith({ type: 'stats', items: [1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: 'x' })) }), brand);
+  assert.ok(five.some((e) => /2 to 4/.test(e)));
+});
+
+test('offer and button blocks need a primary button', () => {
+  assert.ok(validateBrief(briefWith({ type: 'offer', title: 'Save' }), brand).some((e) => /primary is required/.test(e)));
+  assert.ok(validateBrief(briefWith({ type: 'button' }), brand).some((e) => /primary is required/.test(e)));
+});
+
+test('steps number their items and carry no cell borders', () => {
+  const { html } = buildEmail(brand, briefWith({ type: 'steps', label: 'Start', title: 'Steps', items: [{ title: 'A', body: 'a' }, { title: 'B', body: 'b' }] }));
+  assert.match(html, />1<\/span>/);
+  assert.match(html, />2<\/span>/);
+  assert.ok(!/<td[^>]*border:1px solid/i.test(html), 'a border on a table cell is drawn as a square by some editors');
+});
+
+test('the offer banner uses an inverse button that stays readable on the dark card', () => {
+  const { html } = buildEmail(brand, briefWith({ type: 'offer', title: 'Save', code: 'SAVE20', primary: { label: 'Claim', url: '@call' } }));
+  assert.ok(html.includes('SAVE20'));
+  assert.match(html, /background-color:#000000;border-radius:16px/);
+});
+
+test('merge tags and bold survive in new blocks, and angle brackets are escaped', () => {
+  const { html } = buildEmail(brand, briefWith({ type: 'quote', quote: 'Hi {{broker_name}}, **great** <script>', name: 'Jo' }));
+  assert.ok(html.includes('{{broker_name}}'));
+  assert.match(html, /<strong[^>]*>great<\/strong>/);
+  assert.ok(!html.includes('<script>'));
+});
+
+test('a light footer shows the dark logo and a dark footer shows the light logo', () => {
+  const lightFooter = { ...brand, colors: { ...brand.colors, footerBg: '#FFFFFF', footerText: '#000000', footerMuted: '#555555' } };
+  const dark = buildEmail(brand, briefWith()).html;
+  const light = buildEmail(lightFooter, briefWith()).html;
+  const footerOf = (html) => html.slice(html.indexOf('FOOTER:START') - 1200, html.indexOf('FOOTER:START'));
+  assert.ok(footerOf(dark).includes(brand.logo.light));
+  assert.ok(footerOf(light).includes(brand.logo.dark));
+});
+
+test('block list is the documented list', () => {
+  assert.deepStrictEqual([...BLOCK_TYPES].sort(), ['button', 'cards', 'closing', 'feature', 'grid', 'hero', 'image', 'offer', 'pair', 'paragraph', 'posts', 'quote', 'signoff', 'spotlight', 'stats', 'steps', 'timeline'].sort());
+});

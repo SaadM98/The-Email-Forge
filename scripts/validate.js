@@ -18,11 +18,18 @@ const BLOCK_FIELDS = {
   timeline: ['label', 'title', 'items'],
   spotlight: ['label', 'title', 'body', 'url'],
   posts: ['label', 'title', 'items'],
+  stats: ['items'],
+  quote: ['quote', 'name'],
+  steps: ['label', 'title', 'items'],
+  offer: ['title'],
+  button: [],
   signoff: ['body'],
   closing: ['title', 'sub'],
 };
 
 const ITEM_FIELDS = {
+  stats: ['value', 'label'],
+  steps: ['title', 'body'],
   cards: ['label', 'title', 'body'],
   grid: ['title', 'body'],
   pair: ['label', 'title', 'body'],
@@ -37,7 +44,11 @@ function validateBrand(brand) {
   if (!brand || typeof brand !== 'object') return ['brand.json must be a JSON object.'];
   if (!isText(brand.name)) errors.push('brand.name is required.');
   if (!HTTPS.test(brand.url || '')) errors.push('brand.url must be the site address starting with https://.');
-  if (!brand.logo || !HTTPS.test(brand.logo.dark || '')) errors.push('brand.logo.dark must be an https:// URL of a logo that reads on a light background.');
+  // A logo is optional: without one the email shows the brand name as a wordmark. If given it must be a hosted https image.
+  const logo = brand.logo || {};
+  for (const key of ['dark', 'light']) {
+    if (logo[key] && !HTTPS.test(logo[key])) errors.push(`brand.logo.${key} must be an https:// image URL. Email clients cannot show inline SVG, so host a PNG.`);
+  }
   for (const key of ['bg', 'ink', 'text', 'muted', 'panel', 'border', 'line']) {
     if (!HEX.test((brand.colors || {})[key] || '')) errors.push(`brand.colors.${key} must be a 6-digit hex colour like #FFFFFF.`);
   }
@@ -78,10 +89,11 @@ function checkBlock(brand, block, index, errors) {
   if (block.type === 'image' && isText(block.src) && !HTTPS.test(block.src) && !brand.assetBase) errors.push(`${where}.src is relative, so brand.assetBase is required.`);
   if (block.type === 'image' && block.url) checkLink(`${where}.url`, block.url, errors);
   if (block.type === 'spotlight') checkLink(`${where}.url`, block.url, errors);
-  if (block.type === 'hero' || block.type === 'closing') {
+  if (block.type === 'stats' && Array.isArray(block.items) && (block.items.length < 2 || block.items.length > 4)) errors.push(`${where} (stats) needs 2 to 4 items.`);
+  if (['hero', 'closing', 'offer', 'button'].includes(block.type)) {
     checkButton(`${where}.primary`, block.primary, errors);
     checkButton(`${where}.secondary`, block.secondary, errors);
-    if (block.type === 'hero' && !block.primary) errors.push(`${where} (hero).primary is required: an email needs one clear call to action.`);
+    if (['hero', 'offer', 'button'].includes(block.type) && !block.primary) errors.push(`${where} (${block.type}).primary is required: an email needs one clear call to action.`);
   }
 }
 

@@ -1,0 +1,93 @@
+'use strict';
+// Live preview. Serves the preview page on localhost and rebuilds whenever brand.json or brief.json changes,
+// so an agent (or you) can edit the brief and watch the email update without reloading.
+//   node scripts/serve.js --brand brand.json --brief brief.json [--port 4173] [--open]
+// Only listens on 127.0.0.1. If an edit makes the brief invalid, the last good email stays on screen with the error above it.
+
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const { execFile } = require('child_process');
+const { buildEmail } = require('./build');
+const { renderPreview, previewData } = require('./preview');
+
+const POLL_MS = 300;
+
+function flag(args, name, fallback = null) {
+  const i = args.indexOf(name);
+  return i === -1 ? fallback : args[i + 1];
+}
+
+function createServer({ brandPath, briefPath }) {
+  const clients = new Set();
+  let lastGood = null;
+  let current = null;
+
+  function rebuild() {
+    try {
+      const brand = JSON.parse(fs.readFileSync(brandPath, 'utf8'));
+      const brief = JSON.parse(fs.readFileSync(briefPath, 'utf8'));
+      lastGood = { ...buildEmail(brand, brief), brandName: brand.name };
+      current = { ...lastGood, error: null };
+    } catch (error) {
+      const placeholder = {
+        html: '<p style="font-family:sans-serif;padding:24px">Fix the problem shown above and this will appear.</p>',
+        paste: '', text: '', meta: { subject: '', preheader: '' }, findings: [], brandName: 'The Email Forge',
+      };
+      current = { ...(lastGood || placeholder), error: error.message };
+    }
+    for (const res of clients) res.write('data: update\n\n');
+  }
+
+  const server = http.createServer((req, res) => {
+    if (req.method !== 'GET') { res.writeHead(405).end(); return; }
+    if (req.url === '/events') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+      res.write('retry: 1000\n\n');
+      clients.add(res);
+      req.on('close', () => clients.delete(res));
+      return;
+    }
+    if (req.url === '/state.json') {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(previewData({ ...current, live: true })));
+      return;
+    }
+    if (req.url === '/' || req.url.startsWith('/?')) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(renderPreview({ ...current, live: true }));
+      return;
+    }
+    res.writeHead(404).end('Not found');
+  });
+
+  rebuild();
+  fs.watchFile(brandPath, { interval: POLL_MS }, rebuild);
+  fs.watchFile(briefPath, { interval: POLL_MS }, rebuild);
+  server.on('close', () => { fs.unwatchFile(brandPath); fs.unwatchFile(briefPath); });
+  return server;
+}
+
+function openBrowser(url) {
+  const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
+  execFile(cmd, args, () => {});
+}
+
+module.exports = { createServer };
+
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  const brandPath = flag(args, '--brand');
+  const briefPath = flag(args, '--brief');
+  const port = Number(flag(args, '--port', 4173));
+  if (!brandPath || !briefPath) {
+    process.stderr.write('Usage: node scripts/serve.js --brand brand.json --brief brief.json [--port 4173] [--open]\n');
+    process.exit(2);
+  }
+  const server = createServer({ brandPath: path.resolve(brandPath), briefPath: path.resolve(briefPath) });
+  server.listen(port, '127.0.0.1', () => {
+    const url = `http://127.0.0.1:${port}/`;
+    process.stdout.write(`Live preview: ${url}\nWatching ${briefPath} and ${brandPath}. Press Ctrl+C to stop.\n`);
+    if (args.includes('--open')) openBrowser(url);
+  });
+}
