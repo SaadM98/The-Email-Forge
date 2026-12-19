@@ -1,0 +1,13 @@
+{
+  "name": "the-email-forge",
+  "version": "0.1.0",
+  "description": "Describe an email, point at your website, get a finished on-brand marketing email. Runs on your own AI agent. No server, no API key.",
+  "license": "MIT",
+  "private": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "snapshots": "UPDATE_SNAPSHOTS=1 node --test",
+    "example": "node scripts/build.js --brand examples/realtics/brand.json --brief examples/realtics/new.brief.json --out out/realtics-new"
+  }
+}

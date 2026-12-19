@@ -1,0 +1,52 @@
+{
+  "subject": "Thanks for choosing Realtics, {{broker_name}}",
+  "preheader": "Plus six things worth setting up in your Office.",
+  "reason": "You're receiving this because you have a Realtics account.",
+  "campaign": "converted",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Thank you",
+      "title": "Thanks for choosing Realtics",
+      "sub": "Hi {{broker_name}}, it's Saad. Early customers shape what I build next, so thank you. I want to make sure the Office is saving your brokerage real time.",
+      "secondary": { "label": "Reply to Saad", "url": "mailto:saad@realtics.ca" },
+      "primary": { "label": "Book a check-in", "url": "@call" },
+      "note": "30 minutes. Tell me what's working and what isn't."
+    },
+    {
+      "type": "grid",
+      "label": "Get the most from the Office",
+      "title": "Six things worth setting up",
+      "items": [
+        { "title": "Invites and approvals", "body": "Invite agents by email and approve each one before they join." },
+        { "title": "Roster import", "body": "Raie reads your roster spreadsheet or PDF and you check it before it is saved." },
+        { "title": "Moving in", "body": "Bring over agents, year-to-date numbers, open deals and trust balances." },
+        { "title": "Monthly reconciliation", "body": "Upload your bank statement and matches are found. The broker signs each one." },
+        { "title": "Agent plans", "body": "Splits, caps, sliding tiers and post-cap fees, set once for each agent." },
+        { "title": "Built-in training", "body": "Courses for brokers, office staff and agents inside the Office." }
+      ]
+    },
+    {
+      "type": "pair",
+      "items": [
+        { "label": "Your say", "title": "Tell me what's missing", "body": "Reply with the one thing that would make the Office better for you. I read every reply, and a lot of what ships starts there." },
+        { "label": "Pass it on", "title": "Know another broker?", "body": "Forward this email or send them my way. I'll look after their office the same way." }
+      ]
+    },
+    {
+      "type": "feature",
+      "label": "Included for every agent",
+      "title": "The front office comes\nwith your plan",
+      "body": "Every agent on your plan gets the full Realtics front office. Raie fills their OREA forms, sends them for signing and keeps their deals moving, and the deals they mark Accepted land in your Office."
+    },
+    { "type": "image", "src": "email-hero-agents.jpg", "alt": "Raie, the AI assistant for your agents", "url": "@site/for-agents", "top": 28 },
+    { "type": "signoff", "body": "Thanks again for trusting Realtics with your brokerage. It means a lot." },
+    {
+      "type": "closing",
+      "title": "Let's make sure your office\nruns the way you want",
+      "sub": "Every improvement we ship to the Office is on our Updates page.",
+      "secondary": { "label": "See what's new", "url": "@site/changelog" },
+      "primary": { "label": "Book a check-in", "url": "@call" }
+    }
+  ]
+}

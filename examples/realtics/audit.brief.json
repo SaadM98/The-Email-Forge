@@ -1,0 +1,49 @@
+{
+  "subject": "Audits stop being a scramble",
+  "preheader": "Trade records, FINTRAC and trust in one office, with a full audit trail.",
+  "reason": "You're receiving this because you're on the Realtics contact list.",
+  "campaign": "contacted-demo",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "For brokers of record",
+      "title": "Audits stop being a scramble",
+      "sub": "Hi {{broker_name}}, Saad here. Realtics Office keeps your trade records, FINTRAC files and trust reconciliations in order as the deals happen, so the records RECO asks for are already in one place.",
+      "secondary": { "label": "See the Office", "url": "@site/product" },
+      "primary": { "label": "Book a call with me", "url": "@call" },
+      "note": "30 minutes. Already have a time with me? I'll see you then."
+    },
+    { "type": "image", "src": "email-card-office.jpg", "alt": "Front office and back office, finally working as one", "url": "@site/product" },
+    {
+      "type": "cards",
+      "label": "Compliance built in",
+      "title": "Your records, ready\nwhen RECO asks",
+      "items": [
+        { "label": "Audit readiness", "title": "A yes, almost or not yet check", "body": "Your brokerage is checked against RECO's ten most common audit findings, so you know where you stand before anyone asks." },
+        { "label": "Trade records", "title": "Reviewed by the broker, signed by both", "body": "Trade record sheets are filled in from the deal, reviewed by the broker and e-signed by the agent and the broker." },
+        { "label": "FINTRAC records", "title": "Identity, third-party and beneficial ownership", "body": "Client identity, third-party and beneficial-ownership checks, risk levels, training and reviews, kept together." },
+        { "label": "One-click audit package", "title": "The records RECO asks for, in one file", "body": "Gathered into a single package, with a supervision log of who did what and when, ready to export." }
+      ]
+    },
+    {
+      "type": "timeline",
+      "label": "On the call",
+      "title": "Thirty minutes,\non your brokerage",
+      "top": 64,
+      "items": [
+        { "tag": "First", "title": "Your setup today", "body": "How deals, trust and payouts run now, and where the time goes." },
+        { "tag": "Then", "title": "The Office, live", "body": "Deals, deposits, payouts and compliance, shown on a brokerage like yours." },
+        { "tag": "Last", "title": "Moving over", "body": "What it takes to bring across your agents, open deals and trust balances, including from Lone Wolf, and what it costs for your number of agents." }
+      ]
+    },
+    { "type": "paragraph", "body": "**Demo already booked?** There's nothing to prepare. If it helps, bring your agent count and the system you use today." },
+    { "type": "signoff", "body": "Reply to this email with any question about the Office or the call. It comes straight to me." },
+    {
+      "type": "closing",
+      "title": "See the Office on\nyour own brokerage",
+      "sub": "A 30-minute call, no slides. Month to month, with no exit fee.",
+      "secondary": { "label": "See the Office", "url": "@site/product" },
+      "primary": { "label": "Book a call with me", "url": "@call" }
+    }
+  ]
+}

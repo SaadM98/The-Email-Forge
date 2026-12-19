@@ -1,0 +1,54 @@
+{
+  "subject": "What's new in the Realtics Office",
+  "preheader": "What we've shipped to the Office lately, plus one feature worth a closer look.",
+  "reason": "You're receiving this because you have a Realtics account.",
+  "campaign": "converted-weekly",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Updates",
+      "title": "What's new in the Office",
+      "sub": "Hi {{broker_name}}, Saad here. A quick look at what we've shipped to the Office lately, one feature worth a closer look, and a few reads for Ontario brokerages.",
+      "secondary": { "label": "See all updates", "url": "@site/changelog" },
+      "primary": { "label": "Book a check-in", "url": "@call" },
+      "note": "Questions about anything new? Reply and it comes straight to me."
+    },
+    { "type": "image", "src": "email-hero-office.jpg", "alt": "Run deals, trust and payouts from one back office", "url": "@site/product" },
+    {
+      "type": "timeline",
+      "label": "Updates",
+      "title": "Shipped lately",
+      "items": [
+        { "tag": "Oct 22", "title": "Six steps, one button", "body": "Every deal in the Office reads as six steps, with one button that shows what to do next. Raie fills in what it already knows, so your office reviews instead of typing." },
+        { "tag": "Oct 22", "title": "Nothing missing", "body": "Agents see a Still needed box on each deal's Documents tab, listing every form the deal needs from the very start." },
+        { "tag": "Oct 22", "title": "Help without leaving", "body": "Support now sits in the Office sidebar, and a question asked there goes straight to our team." },
+        { "tag": "Oct 19", "title": "Realtics Office is here", "body": "Deals, trust deposits, commissions, payouts and compliance live in one place, connected to the front office your agents already use." }
+      ]
+    },
+    {
+      "type": "spotlight",
+      "label": "In the Office",
+      "title": "Monthly reconciliation",
+      "body": "Upload your bank statement from RBC, TD, CIBC, Scotiabank or BMO and the matches are found for you. The broker signs each reconciliation, and a signed PDF stays on file.",
+      "url": "@site/pricing"
+    },
+    {
+      "type": "posts",
+      "label": "Insights",
+      "title": "Practical guides for\nrunning a brokerage",
+      "items": [
+        { "image": "email-blog-trends.jpg", "tags": ["Industry Trends"], "title": "Real Estate Technology Trends Shaping 2026: What Agents Need to Know", "url": "@site/blog/real-estate-technology-trends-2026" },
+        { "image": "email-blog-productivity.jpg", "tags": ["Productivity"], "title": "How Canadian Real Estate Agents Save 10+ Hours Per Week with AI", "url": "@site/blog/how-canadian-agents-save-10-hours-weekly" },
+        { "image": "email-blog-compliance.jpg", "tags": ["Compliance", "Guides"], "title": "OREA Form 100 vs Form 101: Complete Guide for Ontario Real Estate Agents", "url": "@site/blog/orea-form-100-vs-101-guide" }
+      ]
+    },
+    { "type": "signoff", "body": "Reply to this email anytime with a question or a feature you wish the Office had. It comes straight to me." },
+    {
+      "type": "closing",
+      "title": "Want a hand setting\nany of it up?",
+      "sub": "Book 30 minutes and I'll set it up with you.",
+      "secondary": { "label": "See all updates", "url": "@site/changelog" },
+      "primary": { "label": "Book a check-in", "url": "@call" }
+    }
+  ]
+}

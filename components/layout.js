@@ -1,0 +1,60 @@
+'use strict';
+// The page shell: doctype, head, responsive rules, hidden inbox preview text, the 600px centred column.
+
+const { plain, attr } = require('./util');
+
+const PREHEADER_PADDING = '&nbsp;&zwnj;'.repeat(60);
+
+function page(theme, { subject, preheader, rows }) {
+  const { C, brand } = theme;
+  const fontLink = brand.fonts && brand.fonts.googleCss
+    ? `<link href="${attr(brand.fonts.googleCss)}" rel="stylesheet">\n`
+    : '';
+  return `<!DOCTYPE html>
+<html lang="${attr(brand.lang || 'en')}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>${plain(subject)}</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+${fontLink}<style type="text/css">
+  html,body{margin:0;padding:0;width:100%;}
+  body{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}
+  table,td{mso-table-lspace:0pt;mso-table-rspace:0pt;}
+  img{border:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic;}
+  a{text-decoration:none;}
+  @media only screen and (max-width:620px){
+    .w{width:100%!important;max-width:100%!important;}
+    .px{padding-left:16px!important;padding-right:16px!important;}
+    .hero{padding-top:44px!important;}
+    .h1{font-size:34px!important;line-height:40px!important;letter-spacing:-0.68px!important;}
+    .h2c{font-size:32px!important;line-height:38px!important;letter-spacing:-0.64px!important;}
+    .btn-cell{display:block!important;width:100%!important;padding:0 0 8px 0!important;}
+    .stack{display:block!important;width:100%!important;padding:0 0 8px 0!important;}
+    .foot{padding-left:22px!important;padding-right:22px!important;}
+    .eq{height:auto!important;}
+    .date{display:block!important;width:100%!important;padding-bottom:4px!important;}
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:${C.bg};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${C.bg};">${plain(preheader)}${PREHEADER_PADDING}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.bg}" style="background-color:${C.bg};">
+<tr><td align="center">
+<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table class="w" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+${rows.join('\n')}
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+`;
+}
+
+module.exports = { page };

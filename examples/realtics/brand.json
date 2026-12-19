@@ -1,0 +1,43 @@
+{
+  "name": "Realtics",
+  "url": "https://www.realtics.ca",
+  "lang": "en",
+  "assetBase": "https://www.realtics.ca/email-assets",
+  "logo": {
+    "dark": "https://www.realtics.ca/logo-dark.png",
+    "width": 109,
+    "light": "https://www.realtics.ca/site/logo-white.png",
+    "lightWidth": 110
+  },
+  "fonts": {
+    "heading": { "family": "Hedvig Letters Serif", "fallback": "Georgia,'Times New Roman',serif" },
+    "body": { "family": "Instrument Sans", "fallback": "-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif" },
+    "googleCss": "https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif&family=Instrument+Sans:wght@400;500;600&display=swap"
+  },
+  "colors": {
+    "bg": "#FDFCFC",
+    "ink": "#000000",
+    "text": "#5B5856",
+    "muted": "#84827F",
+    "panel": "#F6F6F6",
+    "border": "#E5E7EB",
+    "line": "#ECEBEA"
+  },
+  "radius": { "card": 8, "image": 16, "button": 64 },
+  "links": { "call": "https://calendly.com/saad-realtics/30min" },
+  "utm": { "source": "email", "medium": "crm" },
+  "headerCta": { "label": "Book a call", "url": "@call", "campaign": "header" },
+  "nav": [
+    { "label": "For agents", "url": "https://www.realtics.ca/for-agents" },
+    { "label": "Product", "url": "https://www.realtics.ca/product" },
+    { "label": "Pricing", "url": "https://www.realtics.ca/pricing" },
+    { "label": "Updates", "url": "https://www.realtics.ca/changelog" }
+  ],
+  "signature": { "name": "Saad Mansoor", "title": "Founder and CEO, Realtics" },
+  "footer": {
+    "image": "email-skyline.jpg",
+    "legal": "Realtics Inc. · 135 Bass Pro Mills Dr Unit 54, Vaughan, ON L4K 5W4",
+    "privacyUrl": "https://www.realtics.ca/privacy"
+  },
+  "mergeTags": ["broker_name"]
+}

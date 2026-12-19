@@ -2,7 +2,27 @@
 
 **The lovable for emails.** Point your AI coding agent at your website, say what the email is for, and get back a finished, on-brand marketing email you can copy and paste into any sender.
 
-> **Status: early development. Not usable yet.** The plan is in [docs/ROADMAP.md](docs/ROADMAP.md). Star or watch the repo to follow along.
+> **Status: early development.** The builder and checks work. Brand extraction from a URL, the preview page and the agent skill are not built yet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## What works today
+
+```bash
+npm test          # 12 tests, no dependencies, Node 18+
+npm run example   # builds examples/realtics/new.brief.json into out/realtics-new/
+```
+
+You give the builder two files and it returns the finished email:
+
+- `brand.json`: logo, colours, fonts, radii, links, postal address (see [examples/realtics/brand.json](examples/realtics/brand.json)).
+- `brief.json`: subject, preview text, and an ordered list of blocks such as `hero`, `image`, `cards`, `timeline`, `posts`, `signoff`, `closing` (see [examples/realtics](examples/realtics)).
+
+```bash
+node scripts/build.js --brand brand.json --brief brief.json --out out/my-email --check-urls
+```
+
+It writes `email.html` (the full email), `paste.html` (the rendered body for visual email editors) and `email.json` (subject and check results), and exits non-zero if a check fails. The checks cover image links, merge tags, the unsubscribe link, the postal address, Gmail's size limit and the square-button rule.
+
+The four example emails are rebuilt from briefs and match the hand-built versions they came from. They have been viewed in Chrome only, not yet in Gmail, Apple Mail or Outlook.
 
 ## The idea
 
