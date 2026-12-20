@@ -121,7 +121,7 @@ The agent asks for your postal address and the link the button should go to, bui
 ```bash
 git clone https://github.com/SaadM98/The-Email-Forge && cd The-Email-Forge
 npm run dev          # opens the live preview for the Pine Tea example. No install needed.
-npm test             # 82 tests
+npm test             # 117 tests
 ```
 
 ## The preview page
@@ -235,7 +235,7 @@ Every rule here exists because a real email broke. They are written up, with wha
 
 | | |
 | --- | --- |
-| Builds, checks, the 36 blocks, the compositions, the layout designs and the looks | 112 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
+| Builds, checks, the 36 blocks, the compositions, the layout designs and the looks | 117 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
 | Brand extraction | A real-browser test against a local page, plus the 10-site run above |
 | Copy email | Clipboard contents captured and inspected in Chrome: rendered rich text, edits included, no preview line, no comments |
 | Layout | Rendered in Chrome at desktop and phone widths |

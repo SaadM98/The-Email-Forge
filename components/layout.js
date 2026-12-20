@@ -66,6 +66,8 @@ ${fontLink}<style type="text/css">
     .h2c{font-size:32px!important;line-height:38px!important;letter-spacing:${track(32)}px!important;}
     .btn-cell{display:block!important;width:100%!important;padding:0 0 8px 0!important;}
     .stack{display:block!important;width:100%!important;padding:0 0 8px 0!important;}
+    .tile{display:block!important;width:100%!important;box-sizing:border-box!important;}
+    .gap{display:block!important;width:100%!important;height:8px!important;}
     .foot{padding-left:22px!important;padding-right:22px!important;}
     .eq{height:auto!important;}
     .date{display:block!important;width:100%!important;padding-bottom:4px!important;}

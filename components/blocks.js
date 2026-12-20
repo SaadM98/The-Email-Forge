@@ -50,12 +50,16 @@ BLOCKS.hero = (theme, resolve, b) => {
   const align = D.hero === 'left' ? 'left' : 'center';
   const size = Math.round(42 * D.scale * S.headScale);
   // On a colour block the text and buttons take colours that read on that fill.
-  const on = block ? P.onColor(C.accent) : null;
+  // In a card frame whose canvas is the accent colour (the "loud" look), a hero in that same colour would melt into the canvas and
+  // the card would look cut off. Use a deeper shade of the accent for the block.
+  const canvasIsAccent = S.frame === 'card' && C.page && String(C.page).toLowerCase() === String(C.accent).toLowerCase();
+  const fill = block ? (canvasIsAccent ? mixHex(C.accent, '#000000', 0.22) : C.accent) : null;
+  const on = block ? P.onColor(fill) : null;
   const ink = block ? on : C.ink;
   const body = block ? on : C.text;
   const muted = block ? on : C.muted;
-  const bt = block ? { ...theme, C: { ...C, bg: on, ink: C.accent, ghostBg: C.accent, ghostFg: on } } : theme;
-  const pillBg = block ? mixHex(C.accent, on, 0.18) : D.hero === 'panel' ? C.bg : undefined;
+  const bt = block ? { ...theme, C: { ...C, bg: on, ink: fill, ghostBg: fill, ghostFg: on } } : theme;
+  const pillBg = block ? mixHex(fill, on, 0.18) : D.hero === 'panel' ? C.bg : undefined;
   const inner = `${P.pill(theme, b.eyebrow, pillBg, { ornament: true, fg: block ? on : undefined })}
   <h1 class="h1" style="margin:22px 0 0 0;font-family:${SERIF};font-weight:${S.headWeight};font-size:${size}px;line-height:${size + 6}px;${P.hx(theme, size, `-${(size * 0.02).toFixed(2)}`, true)}color:${ink};">${text(theme, b.title)}</h1>
   <p style="margin:20px ${align === 'left' ? '0' : 'auto'} 0 ${align === 'left' ? '0' : 'auto'};max-width:${align === 'left' ? 480 : 440}px;font-family:${SANS};font-size:16px;line-height:24px;color:${body};">${text(theme, b.sub)}</p>
@@ -64,7 +68,7 @@ BLOCKS.hero = (theme, resolve, b) => {
   ${b.note ? `<p style="margin:20px 0 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${muted};">${text(theme, b.note)}</p>` : ''}`;
   if (block) {
     return `<tr><td class="hero" style="padding:28px 0 0 0;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.accent}" style="background-color:${C.accent};"><tr><td class="px" align="center" style="padding:60px 32px 64px 32px;text-align:center;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${fill}" style="background-color:${fill};"><tr><td class="px" align="center" style="padding:60px 32px 64px 32px;text-align:center;">
   ${inner}
   </td></tr></table>
 </td></tr>`;
@@ -194,14 +198,14 @@ BLOCKS.posts = (theme, resolve, b) => {
 BLOCKS.stats = (theme, _resolve, b) => {
   const { C, SERIF, SANS, R, D } = theme;
   const width = Math.floor(100 / b.items.length);
+  const gapPct = 2;
+  const tileWidth = ((100 - gapPct * (b.items.length - 1)) / b.items.length).toFixed(2);
   const figure = (item) => `<p style="margin:0;font-family:${SERIF};font-size:40px;line-height:44px;${P.hx(theme, 40, '-0.8')}color:${C.ink};">${esc(item.value)}</p>
     <p style="margin:6px 0 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.muted};">${text(theme, item.label)}</p>`;
   const top = b.top === undefined ? 56 : b.top;
   if (D.stats === 'tiles') {
-    const last = b.items.length - 1;
-    const cells = b.items.map((item, i) => `<td class="stack" width="${width}%" valign="top" style="padding:0 ${i === last ? 0 : 4}px 8px ${i === 0 ? 0 : 4}px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.panel}" style="background-color:${C.panel};border-radius:${R.card}px;"><tr><td align="center" style="padding:26px 12px 28px 12px;text-align:center;">${figure(item)}</td></tr></table>
-  </td>`).join('');
+    // Each tile is a cell with its own background, so every tile in the row is as tall as the tallest.
+    const cells = b.items.map((item) => `<td class="tile" width="${tileWidth}%" align="center" valign="top" bgcolor="${C.panel}" style="background-color:${C.panel};border-radius:${R.card}px;padding:26px 12px 28px 12px;text-align:center;">${figure(item)}</td>`).join(P.tileGap(gapPct));
     return P.section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>`, top);
   }
   const cells = b.items.map((item) => `<td class="stack" width="${width}%" valign="top" align="center" style="padding:6px 4px;">

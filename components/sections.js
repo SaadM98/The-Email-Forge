@@ -76,13 +76,12 @@ SECTIONS.compare = (theme, _resolve, b) => {
   const { C, SANS, SERIF, R, S, D } = theme;
   const fill = fillOf(C);
   const side = (item, strong) => {
-    const bullets = lines(item.body).map((l) => `<tr><td width="20" valign="top" style="padding:7px 0 0 0;font-family:${SANS};font-size:15px;line-height:22px;color:${strong ? fill : C.muted};">${strong ? '&#10003;' : '&ndash;'}</td><td valign="top" style="padding:7px 0 0 0;font-family:${SANS};font-size:15px;line-height:23px;color:${strong ? C.ink : C.text};">${text(theme, l)}</td></tr>`).join('');
-    const box = strong
-      ? `bgcolor="${C.panel}" style="background-color:${C.panel};border-top:4px solid ${fill};border-radius:${R.card}px;"`
-      : `style="border:1px solid ${C.line};border-radius:${R.card}px;"`;
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ${box}><tr><td class="eq" valign="top" style="padding:26px 24px 28px 24px;">
-  <p style="margin:0 0 8px 0;font-family:${SERIF};font-weight:${S.headWeight};font-size:22px;line-height:28px;color:${C.ink};">${text(theme, item.title)}</p>${table(bullets)}
-</td></tr></table>`;
+    const bullets = lines(item.body).map((l) => `<tr><td width="20" valign="top" style="padding:7px 0 0 0;font-family:${SANS};font-size:15px;line-height:22px;color:${strong ? fill : C.muted};">${strong ? '&#10003;' : '&ndash;'}</td><td valign="top" style="padding:7px 0 0 0;font-family:${SANS};font-size:15px;line-height:22px;color:${strong ? C.text : C.muted};">${text(theme, l)}</td></tr>`).join('');
+    // The accent bar is a short table inside the card, so the card itself needs no border and both cards stay the same height.
+    const bar = strong ? `<table role="presentation" width="36" cellpadding="0" cellspacing="0" border="0"><tr><td height="4" bgcolor="${fill}" style="height:4px;width:36px;font-size:0;line-height:0;background-color:${fill};">&nbsp;</td></tr></table>${P.gap(16)}` : '';
+    return `<td class="tile" width="49%" valign="top" bgcolor="${C.panel}" style="background-color:${C.panel};border-radius:${R.card}px;padding:26px 24px 28px 24px;">${bar}
+  <p style="margin:0 0 8px 0;font-family:${SERIF};font-weight:${S.headWeight};font-size:22px;line-height:28px;color:${strong ? C.ink : C.muted};">${text(theme, item.title)}</p>${table(bullets)}
+</td>`;
   };
   const bare = (item, strong) => {
     const bullets = lines(item.body).map((l) => `<tr><td width="20" valign="top" style="padding:7px 0 0 0;font-family:${SANS};font-size:15px;line-height:22px;color:${strong ? fill : C.muted};">${strong ? '&#10003;' : '&ndash;'}</td><td valign="top" style="padding:7px 0 0 0;font-family:${SANS};font-size:15px;line-height:23px;color:${strong ? C.ink : C.text};">${text(theme, l)}</td></tr>`).join('');
@@ -93,10 +92,7 @@ SECTIONS.compare = (theme, _resolve, b) => {
   <td class="stack" width="50%" valign="top" style="padding:0 20px 8px 0;">${bare(b.items[0], false)}</td>
   <td class="stack" width="50%" valign="top" style="padding:0 0 8px 20px;border-left:1px solid ${C.line};">${bare(b.items[1], true)}</td>
 </tr></table>`
-    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-  <td class="stack" width="50%" valign="top" style="padding:0 6px 8px 0;">${side(b.items[0], false)}</td>
-  <td class="stack" width="50%" valign="top" style="padding:0 0 8px 6px;">${side(b.items[1], true)}</td>
-</tr></table>`;
+    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${side(b.items[0], false)}${P.tileGap(2)}${side(b.items[1], true)}</tr></table>`;
   return P.section(`${head(theme, b)}${P.gap(26)}${cols}`, b.top === undefined ? 64 : b.top);
 };
 

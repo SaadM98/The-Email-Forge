@@ -79,7 +79,11 @@ function poster(theme, resolve, b) {
 /** The headline set inside a full-width colour band, edge to edge. */
 function banner(theme, resolve, b) {
   const { C, A } = theme;
-  const band = C.accent && C.accent !== C.ink && readable(P.onColor(C.accent), C.accent, 4.5) ? C.accent : C.ink;
+  const wanted = C.accent && C.accent !== C.ink && readable(P.onColor(C.accent), C.accent, 4.5) ? C.accent : C.ink;
+  // In a card frame whose canvas is the same colour as the band (the "loud" look), the band would melt into the canvas and the
+  // card would look cut off. Use a deeper shade of it.
+  const sameAsCanvas = theme.S.frame === 'card' && C.page && String(C.page).toLowerCase() === String(wanted).toLowerCase();
+  const band = sameAsCanvas ? mix(wanted, '#000000', 0.22) : wanted;
   const on = P.onColor(band);
   const align = A.align === 'center' ? 'center' : 'left';
   const bt = { ...theme, C: { ...C, bg: on, ink: band, ghostBg: band, ghostFg: on } };

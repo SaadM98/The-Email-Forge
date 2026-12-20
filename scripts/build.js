@@ -82,8 +82,14 @@ function buildEmail(brand, input, options = {}) {
     ? F.renderBody(theme, resolve, arch.blocks, BLOCKS, design.density)
     : arch.blocks.map((block) => applyDensity(BLOCKS[block.type](theme, resolve, block), design.density));
   const top = composed ? F.masthead(theme, resolve, brief) : null;
+  const head = top === '' ? [] : [top || header(theme, resolve)];
+  // A light header row has no bottom padding, so a colour band that starts right under it would clip the logo. Leave a little air.
+  // A dark masthead band is its own block and needs none.
+  const flushBand = head.length && !String(head[0]).startsWith('<!--BLEED:') && body.length
+    && /^(<!--BLEED:#[0-9A-Fa-f]{6}-->)?<tr><td class="px hero"[^>]*bgcolor=/.test(String(body[0]));
   const rows = [
-    ...(top === '' ? [] : [top || header(theme, resolve)]),
+    ...head,
+    ...(flushBand ? [`<tr><td style="height:24px;line-height:24px;font-size:1px;">&nbsp;</td></tr>`] : []),
     ...body,
     (composed && F.footer(theme, brief)) || footer(theme, brief),
   ].map((row) => (composed ? F.applyFrame(row, theme) : row));

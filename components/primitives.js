@@ -109,4 +109,10 @@ function textLink(theme, labelText, href) {
   return `<a href="${attr(href)}" target="_blank" style="font-family:${SANS};font-size:16px;line-height:22px;color:${C.ink};text-decoration:none;border-bottom:1px solid ${C.ink};padding-bottom:1px;">${esc(labelText)} &rarr;</a>`;
 }
 
-module.exports = { hx, lc, onColor, gap, button, buttonRow, pill, label, heading, section, card, textLink };
+/**
+ * The space between cells that sit side by side. On a desktop it is an empty cell a few percent wide; on a phone, where the cells stack, it becomes
+ * a short empty row. Cells separated this way can carry their own background, so every cell in a row is the same height.
+ */
+const tileGap = (percent) => `<td class="gap" width="${percent}%" style="width:${percent}%;font-size:0;line-height:0;">&nbsp;</td>`;
+
+module.exports = { hx, lc, onColor, gap, tileGap, button, buttonRow, pill, label, heading, section, card, textLink };
