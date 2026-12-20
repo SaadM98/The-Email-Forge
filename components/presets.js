@@ -125,6 +125,42 @@ const PRESETS = {
     style: { headWeight: 700, headTrack: -0.01, headScale: 0.9, labelCase: 'uppercase' },
     hints: { hero: 'left', eyebrow: 'text', stats: 'tiles', steps: 'rule', cards: 'filled', offer: 'outline', footer: 'card' },
   },
+  fintech: {
+    label: 'Payments and finance: white, deep navy type, one indigo action colour, light headline weight, small corners.',
+    colors: { bg: '#FFFFFF', ink: '#0B1F3A', text: '#4F6280', muted: '#707D93', panel: '#F6F9FC', border: '#E3E8EF', line: '#E9EEF5', accent: '#5B4BFF', buttonBg: '#5B4BFF', buttonText: '#FFFFFF', footerBg: '#F6F9FC', footerText: '#0B1F3A', footerMuted: '#707D93' },
+    accents: ['#5B4BFF', '#00856A', '#D6336C'],
+    fonts: { heading: { fallback: SYSTEM_SANS }, body: { fallback: BODY_SANS } },
+    radius: { card: 8, image: 10, button: 6 },
+    style: { headWeight: 300, headTrack: -0.035, labelCase: 'none' },
+    hints: { hero: 'left', eyebrow: 'text', stats: 'rule', steps: 'numerals', cards: 'filled', offer: 'outline', footer: 'plain', density: 1.1 },
+  },
+  mono: {
+    label: 'Black and white: near-black page, white type, a white button, hairline borders, tight bold headlines.',
+    colors: { bg: '#0A0A0A', ink: '#FFFFFF', text: '#A8A8A8', muted: '#808080', panel: '#141414', border: '#2E2E2E', line: '#1F1F1F', accent: '#FFFFFF', buttonBg: '#FFFFFF', buttonText: '#0A0A0A', footerBg: '#0A0A0A', footerText: '#FFFFFF', footerMuted: '#8A8A8A' },
+    accents: ['#FFFFFF', '#3291FF', '#2BD982'],
+    fonts: { heading: { fallback: SYSTEM_SANS }, body: { fallback: BODY_SANS } },
+    radius: { card: 8, image: 8, button: 6 },
+    style: { headWeight: 600, headTrack: -0.04, labelCase: 'uppercase' },
+    hints: { hero: 'left', eyebrow: 'text', stats: 'rule', steps: 'rule', cards: 'filled', offer: 'outline', footer: 'plain' },
+  },
+  notebook: {
+    label: 'Calm workspace: white page, warm charcoal type, pale grey panels, thin dividers, 4px corners, one blue link colour.',
+    colors: { bg: '#FFFFFF', ink: '#37352F', text: '#5F5E5B', muted: '#81807D', panel: '#F7F6F3', border: '#E9E9E7', line: '#EDECE9', accent: '#1B6EC2', buttonBg: '#1B6EC2', buttonText: '#FFFFFF', footerBg: '#F7F6F3', footerText: '#37352F', footerMuted: '#81807D' },
+    accents: ['#1B6EC2', '#0F7B6C', '#B5520A'],
+    fonts: { heading: { fallback: SYSTEM_SANS }, body: { fallback: BODY_SANS } },
+    radius: { card: 4, image: 6, button: 4 },
+    style: { headWeight: 700, headTrack: -0.02, labelCase: 'none' },
+    hints: { header: 'left', hero: 'left', eyebrow: 'text', stats: 'rule', steps: 'numerals', cards: 'plain', offer: 'outline', footer: 'plain', signoff: 'plain', density: 1 },
+  },
+  warm: {
+    label: 'Warm and human: cream page, brown-black type, terracotta accent, serif headlines, soft rounded shapes.',
+    colors: { bg: '#FBF7F1', ink: '#2B2118', text: '#5B4D40', muted: '#8C7B6B', panel: '#F2E9DC', border: '#E4D6C3', line: '#E9DDCC', accent: '#C8482A', buttonBg: '#2B2118', buttonText: '#FBF7F1', footerBg: '#2B2118', footerText: '#FBF7F1', footerMuted: '#C9B8A4' },
+    accents: ['#C8482A', '#2F7D6B', '#6B4FBB'],
+    fonts: { heading: { fallback: GEORGIA }, body: { fallback: BODY_SANS } },
+    radius: { card: 16, image: 20, button: 12 },
+    style: { headWeight: 600, headTrack: -0.02 },
+    hints: { hero: 'left', eyebrow: 'pill', stats: 'tiles', steps: 'circles', cards: 'filled', offer: 'panel', closing: 'panel', footer: 'plain' },
+  },
 };
 
 module.exports = { PRESETS, PRESET_NAMES: Object.keys(PRESETS) };

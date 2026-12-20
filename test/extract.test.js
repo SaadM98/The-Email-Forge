@@ -196,6 +196,9 @@ test('extracting from a real page measures its actual colours, fonts and shapes'
     assert.strictEqual(result.brand.radius.card, 14);
     assert.strictEqual(result.brand.radius.button, 64);
     assert.match(result.brand.fonts.heading.fallback, /Georgia/);
+    assert.ok(result.brand.type && [300, 400, 500, 600, 700, 800, 900].includes(result.brand.type.headWeight), 'the headline weight is measured from the page');
+    assert.ok(Number.isFinite(result.brand.type.headTrack), 'and its letter spacing');
+    assert.ok(result.report.some((r) => r.field === 'type.heading' && r.status === 'measured'));
     const logoRow = result.report.find((r) => r.field === 'logo');
     assert.ok(logoRow.value && /\/logo\.png$/.test(logoRow.value.src), 'the logo image was found in the page header');
     assert.match(logoRow.note, /https/, 'an http logo is refused with a reason, because email apps need https');

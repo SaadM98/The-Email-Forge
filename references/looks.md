@@ -23,12 +23,34 @@ You choose a look from what the user says about the feel. Write it as `"look"` i
 | "natural", "organic", "wellness" | `"nature"` |
 | "vintage", "warm", "70s" | `"retro"` |
 | "developer", "technical", "terminal" | `"tech"` |
+| "like Stripe", "fintech", "payments", "bank-grade" | `"fintech"` (light headlines, deep navy, one indigo button) |
+| "like Vercel or Resend", "black and white", "monochrome" | `"mono"` |
+| "like Notion", "calm", "docs-style" | `"notebook"` |
+| "cozy", "warm and human", "friendly founder note" | `"warm"` |
 | anything else (clowns, circus, Diwali, a team's colours) | a **custom look** below |
 | "surprise me" | `"random"` |
 
 Brand-true moods, chosen from the seed when there is no `look`: `soft`, `crisp`, `paper`, `tint`, `loud`, `inverse`. They keep the brand's colours and fonts and use them differently.
 
-Presets are generic styles. None of them copies a real company's brand. "Like Apple" means clean, spacious and quiet, which is `product`.
+Presets are generic styles. None of them copies a real company's brand. "Like Apple" means clean, spacious and quiet, which is `product`. "Like Stripe", "like Vercel" and "like Notion" are asking for a design language, not a logo: use `fintech`, `mono` or `notebook`, which borrow the feel (type weight, corner size, colour restraint) and none of the branding.
+
+## "Like Stripe": borrow a real site's feel
+
+Presets are hand-made. When the user names a real company or site as the style, measure it instead of guessing:
+
+```bash
+node scripts/extract-look.js https://stripe.com --out reference-out          # keep the sender's own button colour (default)
+node scripts/extract-look.js https://stripe.com --out reference-out --accent reference   # "exactly like it": its button colour too
+```
+
+It writes `reference-out/look.json`. Paste the object into the brief as `"look"`. What carries over: the page and text colours, panel and
+border colours, corner sizes, headline weight and letter spacing, and the font if Google Fonts serves it. What never does: the reference's
+name, logo, words, links and images. `"keepBrandAccent": true` in a look means the sender's own button colour stays; the command sets it
+unless you pass `--accent reference`.
+
+Limits: a licensed font (Stripe's Söhne, for example) cannot load in an email, so the email uses a system font and only the weight and
+spacing carry over. A site that blocks automated browsers, or that draws its look with images and gradients, measures roughly; the command says
+when it read only the page source. The reference's grey text is often too pale to read on white, so the build darkens it and says so.
 
 ## A custom look
 

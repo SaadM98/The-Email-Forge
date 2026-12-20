@@ -128,3 +128,14 @@ test('validateLook explains what is wrong in plain sentences', () => {
 test('an invalid look in a brief stops the build with a clear message', () => {
   assert.throws(() => buildEmail(brand, { ...brief, look: 'not-a-look' }), /not-a-look/);
 });
+
+test('named design languages are recognised, and ordinary words do not trigger them', () => {
+  const { detectTheme } = require('../components/looks');
+  assert.strictEqual(detectTheme('a launch email that feels like stripe'), 'fintech');
+  assert.strictEqual(detectTheme('vercel-style black and white update'), 'mono');
+  assert.strictEqual(detectTheme('make it feel like notion'), 'notebook');
+  assert.strictEqual(detectTheme('a cozy thank you note'), 'warm');
+  assert.strictEqual(detectTheme('a payment receipt for order 123'), null, 'a receipt is not a request for a payments look');
+  assert.strictEqual(detectTheme('a white paper download'), null);
+  assert.strictEqual(detectTheme('halloween party'), 'spooky', 'existing themes still win when no style is named');
+});

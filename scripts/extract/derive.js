@@ -89,6 +89,24 @@ function pickPrimaryButton(probe) {
     .sort((a, b) => b.score - a.score || a.y - b.y)[0] || null;
 }
 
+const HEAD_WEIGHTS = [300, 400, 500, 600, 700, 800, 900];
+/**
+ * The headline's weight and letter spacing as a look understands them: the nearest allowed weight, and the spacing in em
+ * (a headline set at -1.4px on 56px is -0.025em). Null when the page gave nothing to measure.
+ */
+function headingType(heading) {
+  if (!heading) return null;
+  const raw = String(heading.fontWeight || '').toLowerCase();
+  const weight = Number(raw === 'bold' ? 700 : raw === 'normal' ? 400 : raw);
+  if (!Number.isFinite(weight) || weight <= 0) return null;
+  const nearest = HEAD_WEIGHTS.reduce((best, w) => (Math.abs(w - weight) < Math.abs(best - weight) ? w : best), HEAD_WEIGHTS[0]);
+  const size = Number(heading.fontSize);
+  const spacing = String(heading.letterSpacing || 'normal');
+  const px = spacing === 'normal' ? 0 : parseFloat(spacing);
+  const track = Number.isFinite(px) && Number.isFinite(size) && size > 0 ? Math.max(-0.06, Math.min(0.2, Math.round((px / size) * 1000) / 1000)) : 0;
+  return { headWeight: nearest, headTrack: track };
+}
+
 function derive(probe, { proxy = true } = {}) {
   const report = [];
   const todo = [];
@@ -168,6 +186,9 @@ function derive(probe, { proxy = true } = {}) {
   note('fonts.body', body.family ? 'measured' : 'missing', body.family || FALLBACKS[body.kind], 'body font');
   if (wanted.length) note('fonts.googleCss', googleCss ? 'measured' : 'needs-review', brand.fonts.googleCss, googleCss ? 'the site loads this font stylesheet' : 'guessed Google Fonts link. It is removed if Google does not have the font. Gmail ignores web fonts anyway and uses the fallback.');
 
+  const type = headingType(heading);
+  if (type) { brand.type = type; note('type.heading', 'measured', type, 'headline weight and letter spacing'); }
+
   // Logo
   const logo = pickLogo(probe);
   const headerDark = logo ? isDark(toHex(logo.bg) || bg) : isDark(bg);
@@ -243,4 +264,4 @@ function derive(probe, { proxy = true } = {}) {
   return { brand, report, todo, errors, ready: errors.length === 0, candidates };
 }
 
-module.exports = { derive, parseFont, fontNames };
+module.exports = { derive, parseFont, fontNames, headingType };

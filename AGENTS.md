@@ -17,6 +17,8 @@ The full workflow is in [SKILL.md](SKILL.md). Follow it. In short:
 4. `node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open` opens a live preview. Edit the brief and it updates.
    Every email gets a fresh seed that sets its composition, look (palette, type, shapes) and layout, shown in the preview. Set `look` in the brief from the feel
    the user asks for (read [references/looks.md](references/looks.md)). "Shuffle design" tries another; `design.seed` keeps one.
+   If the user names a company or site as the style ("like Stripe"), run `node scripts/extract-look.js <that site> --out reference-out`
+   and paste `reference-out/look.json` into the brief as `look`. It measures the reference; the email stays the sender's brand.
    Also choose different sections for different requests, so two emails do not share a skeleton.
    The user can also click into the email and type.
 5. Fix every ERROR the build reports. Tell the user about warnings.
@@ -35,6 +37,7 @@ npm test                      # unit tests, snapshot tests and a real-browser ex
 node scripts/extract-brand.js https://example.com --out brand-out
 node scripts/build.js --brand brand-out/brand.json --brief brief.json --out out/email --check-urls
 node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open
+node scripts/extract-look.js https://stripe.com --out reference-out   # "make it look like Stripe": measure a site's feel as a look
 ```
 
 No dependencies are needed to build. Brand extraction needs a headless browser library (`playwright`, `playwright-core`,

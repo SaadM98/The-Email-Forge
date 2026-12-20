@@ -32,7 +32,7 @@ function probe() {
   const topBg = Array.from(tallyBg.entries()).sort((a, b) => b[1] - a[1])[0];
   out.pageBg = topBg ? topBg[0] : (solid(cs(document.documentElement).backgroundColor) ? cs(document.documentElement).backgroundColor : out.bodyBg);
 
-  const style = (el) => { const s = cs(el); return { color: s.color, fontFamily: s.fontFamily, fontWeight: s.fontWeight, fontSize: px(s.fontSize) }; };
+  const style = (el) => { const s = cs(el); return { color: s.color, fontFamily: s.fontFamily, fontWeight: s.fontWeight, fontSize: px(s.fontSize), letterSpacing: s.letterSpacing }; };
   const h1 = one(Array.from(document.querySelectorAll('h1')));
   const h2 = one(Array.from(document.querySelectorAll('h2')));
   out.heading = h1 ? Object.assign(style(h1), { text: clip(h1.innerText, 120) }) : (h2 ? Object.assign(style(h2), { text: clip(h2.innerText, 120) }) : null);

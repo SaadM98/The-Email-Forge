@@ -44,7 +44,7 @@ on a small model as on a large one, and why edits never corrupt the HTML.
 
 An engine that always lays things out the same way makes every email feel mass-produced. The Email Forge changes the whole visual identity, not only the layout, and it lets you steer it in plain words.
 
-**Say what you want.** "Make the product launch look like Apple." "Dark and spooky Halloween party invite." "A circus birthday." The agent picks a **look** (palette, fonts, corner shapes, heading and button style, an optional emoji ornament) that fits, or builds a custom one from three colours. Twelve generic presets ship in the box: `product`, `midnight`, `editorial`, `bold`, `pastel`, `festive`, `spooky`, `party`, `luxe`, `nature`, `retro` and `tech`. None copies a real company's brand.
+**Say what you want.** "Make the product launch look like Apple." "Dark and spooky Halloween party invite." "A circus birthday." The agent picks a **look** (palette, fonts, corner shapes, heading and button style, an optional emoji ornament) that fits, or builds a custom one from three colours. Sixteen generic presets ship in the box: `product`, `midnight`, `editorial`, `bold`, `pastel`, `festive`, `spooky`, `party`, `luxe`, `nature`, `retro`, `tech`, and four named design languages, `fintech` ("like Stripe"), `mono` ("like Vercel"), `notebook` ("like Notion") and `warm`. Naming a company asks for its feel (type weight, corner size, colour restraint), never its logo or brand. None copies a real company's brand.
 
 <p align="center"><img src="docs/images/looks.png" alt="The same Pine Tea Co. email in six different looks: clean product, midnight, spooky, festive, party and tech" width="100%"></p>
 
@@ -54,6 +54,8 @@ An engine that always lays things out the same way makes every email feel mass-p
 - The same seed always gives the same email, so editing a brief never reshuffles it under you. Keep one with `"design": { "seed": "k7m2x9" }` in the brief, or pass `--seed k7m2x9`.
 - Set a look with `"look": "spooky"` in the brief or `--look spooky`. Pin any single layout choice with `"design": { "hero": "left" }`.
 - `--seed classic` gives the original brand styling and centred layout.
+
+**Or name a site.** "Make it look like Stripe." The agent runs `node scripts/extract-look.js https://stripe.com`, which measures that site's real page and text colours, corner sizes, headline weight and letter spacing and writes them as a look. The email is still yours: your name, logo, links, words and address, and by default your own button colour. Only the feel of the reference carries over, never its branding. A licensed typeface (Stripe's Söhne, say) cannot load in an email, so it falls back to a system font. Four ready-made design languages (`fintech`, `mono`, `notebook`, `warm`) cover the same ground when a site can't be measured.
 
 **The structure changes too.** Emails are not a masthead, a hero, some sections and a footer every time. A request is routed to a **composition**: twelve of them, each a different skeleton. `note` is plain text with no logo bar and no hero, like a message from a person. `postcard` opens on an image, with a line and a button. `invitation` is a framed card, `poster` is one big sentence, `digest` numbers its sections, `statlead` leads with a number, `split` sets the headline beside its facts, and so on. A hero is optional, the logo bar is optional, and the sections themselves differ by request: an event gets a ticket-stub `details` block and a `faq`, a newsletter gets a reading list, a launch gets a `banner` and a `compare`.
 
@@ -233,7 +235,7 @@ Every rule here exists because a real email broke. They are written up, with wha
 
 | | |
 | --- | --- |
-| Builds, checks, the 36 blocks, the compositions, the layout designs and the looks | 82 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
+| Builds, checks, the 36 blocks, the compositions, the layout designs and the looks | 112 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
 | Brand extraction | A real-browser test against a local page, plus the 10-site run above |
 | Copy email | Clipboard contents captured and inspected in Chrome: rendered rich text, edits included, no preview line, no comments |
 | Layout | Rendered in Chrome at desktop and phone widths |

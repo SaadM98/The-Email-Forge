@@ -40,7 +40,7 @@ const STYLE_OPTIONS = {
 };
 const COLOR_KEYS = ['bg', 'page', 'ink', 'text', 'muted', 'panel', 'border', 'line', 'accent', 'buttonBg', 'buttonText', 'footerBg', 'footerText', 'footerMuted'];
 const RADIUS_KEYS = ['card', 'image', 'button'];
-const LOOK_KEYS = ['base', 'name', 'colors', 'fonts', 'radius', 'style', 'ornament'];
+const LOOK_KEYS = ['base', 'name', 'colors', 'fonts', 'radius', 'style', 'ornament', 'keepBrandAccent'];
 
 // Moods: the brand's own colours and fonts, used differently.
 const hasCustomFont = (brand) => Boolean(brand.fonts && brand.fonts.heading && brand.fonts.heading.family);
@@ -124,6 +124,7 @@ function validateLook(look) {
     if (!STYLE_OPTIONS[key]) errors.push(`look.style.${key} is not a style setting. Known: headCase, headWeight, headTrack, headScale, labelCase, buttonCase, buttonWeight, frame.`);
     else if (!STYLE_OPTIONS[key].includes(value)) errors.push(`look.style.${key} must be one of: ${STYLE_OPTIONS[key].join(', ')}.`);
   }
+  if (look.keepBrandAccent !== undefined && typeof look.keepBrandAccent !== 'boolean') errors.push('look.keepBrandAccent must be true or false.');
   if (look.ornament !== undefined && (typeof look.ornament !== 'string' || look.ornament.length > 8)) errors.push('look.ornament must be a short string such as an emoji or a symbol.');
   return errors;
 }
@@ -239,6 +240,12 @@ function resolveLook({ brand, look, seed: rawSeed = null, pool = null }) {
   // while the layout still differs from email to email. Without a seed they all hold, which keeps plain builds reproducible.
   if (seed !== null) hints = Object.fromEntries(Object.entries(hints).filter(() => random() < 0.66));
 
+  // A look borrowed from another site ("like Stripe") keeps the sender's own button colour: the feel comes from the reference,
+  // the brand stays the sender's. An accent written in the look itself still wins.
+  if (spec.keepBrandAccent && brand.colors && brand.colors.buttonBg && !own.accent && !own.buttonBg) {
+    colors = { ...colors, accent: brand.colors.accent || brand.colors.buttonBg, buttonBg: brand.colors.buttonBg, buttonText: brand.colors.buttonText || colors.buttonText };
+  }
+
   // The same defaults the theme applies, filled in first so every role exists before contrast is checked.
   colors = { buttonBg: colors.ink, buttonText: colors.bg, footerBg: '#000000', footerText: colors.bg, footerMuted: colors.muted, ...colors };
   if (!colors.accent) colors.accent = colors.buttonBg;
@@ -254,6 +261,11 @@ function resolveLook({ brand, look, seed: rawSeed = null, pool = null }) {
  * brief sets no look, so the brand stays recognisable unless the person asked for a feel. Order matters: the first match wins.
  */
 const THEME_WORDS = [
+  // Named design languages first, so a style the user names beats a general feel word in the same request.
+  ['fintech', /\b(stripe|fintech|bank.grade|financial services)\b/],
+  ['mono', /\b(vercel|resend|monochrome|black.and.white|mono.?chrome)\b/],
+  ['notebook', /\b(notion|docs.style|notebook style|wiki style)\b/],
+  ['warm', /\b(cozy|lovable|warm and (friendly|human|inviting)|human and warm)\b/],
   ['spooky', /\b(hallo?ween|spooky|haunt|ghost|scary|witch|zombie|trick.or.treat)/],
   ['festive', /\b(christmas|xmas|holiday|festive|winter|new year|hanukkah|santa|snow|seasonal greetings)/],
   ['party', /\b(birthday|party|circus|carnival|clown|confetti|celebrat|fiesta|kids?)\b/],

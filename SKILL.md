@@ -76,6 +76,13 @@ Give the user three subject lines and say which you would send.
 **Choose the look.** A *look* is the whole visual identity of the email: palette, type, shapes, heading and button style.
 Ask what feel the user wants ("like Apple", "dark and spooky", "festive", "a clown birthday party") and set `"look"` in the
 brief. Read `references/looks.md` for the presets, the words that map to each, and how to write a custom look from three colours.
+**When they name a company or site as the style** ("like Stripe", "in the style of linear.app", "feels like Notion"), do not guess it from
+memory. Measure it: `node scripts/extract-look.js https://<that company's site> --out reference-out`. It reads the real page and writes
+`reference-out/look.json`: that site's page and text colours, corner sizes, headline weight and letter spacing. Paste that object into the
+brief as `"look"`. The email stays the sender's: their name, logo, links, words, images and address. By default the sender's own button
+colour is kept; add `--accent reference` only when they want it "exactly like" the reference. Tell the user what carried over, and that the
+reference's own typeface usually cannot load in an email (the command says so). Never copy the reference's logo, wording or images. If the
+command fails or no browser is installed, fall back to the nearest preset (`fintech`, `mono`, `notebook`, `product`; see `references/looks.md`).
 Leave `look` out when they say nothing: each build then gets a different brand-true mood. Use `"look": "brand"` only when they
 want the site's exact styling. A look never changes the brand name, logo, links or address.
 
