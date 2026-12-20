@@ -19,11 +19,31 @@ const OPTIONS = {
   footer: ['card', 'plain'],
   density: [0.8, 1, 1.2],
   scale: [0.9, 1, 1.1],
+  // Added after the original options, so a seed that gave one design before still gives the same one.
+  details: ['stub', 'rows', 'big'],
+  columns: ['rule', 'card', 'number'],
+  faq: ['lines', 'q', 'card'],
+  checklist: ['tick', 'dot', 'number'],
+  links: ['arrows', 'numbered', 'plain'],
+  compare: ['panel', 'split'],
 };
+
+/**
+ * Values an archetype (components/archetypes.js) or a brief can set but the random seeded pick never chooses. Keeping them out of
+ * OPTIONS means a seed that gave one design before still gives the same design.
+ */
+const EXTRA = {
+  steps: ['rail'],
+  cards: ['topbar'],
+  closing: ['left'],
+  quote: ['panel', 'rule', 'big'],
+};
+const allowed = (key) => [...(OPTIONS[key] || []), ...(EXTRA[key] || [])];
 
 /** The look every email had before variants existed. Used when no seed is given, so builds are reproducible by default in code. */
 const CLASSIC = Object.freeze({
   seed: 'classic', header: 'split', hero: 'center', eyebrow: 'pill', offer: 'ink', stats: 'panel', steps: 'circles', cards: 'filled', closing: 'center', signoff: 'plain', footer: 'card', density: 1, scale: 1,
+  details: 'stub', columns: 'rule', faq: 'lines', checklist: 'tick', links: 'arrows', compare: 'panel',
 });
 
 /** Small, fast, well-distributed seeded random numbers (mulberry32) from any string or number. */
@@ -62,7 +82,7 @@ function resolveDesign({ seed = null, overrides = {} } = {}) {
   if (base.hero === 'panel' && base.stats === 'panel') base.stats = 'rule';
   if (base.signoff === 'panel' && base.closing === 'panel') base.signoff = 'plain';
   const design = { ...base };
-  for (const key of Object.keys(OPTIONS)) if (overrides[key] !== undefined) design[key] = overrides[key];
+  for (const key of new Set([...Object.keys(OPTIONS), ...Object.keys(EXTRA)])) if (overrides[key] !== undefined) design[key] = overrides[key];
   return design;
 }
 
@@ -76,8 +96,8 @@ function validateDesign(design) {
       if (!['string', 'number'].includes(typeof value) || String(value).trim() === '') errors.push('design.seed must be a non-empty string or number.');
       continue;
     }
-    if (!OPTIONS[key]) errors.push(`design.${key} is not a design setting. Known: seed, ${Object.keys(OPTIONS).join(', ')}.`);
-    else if (!OPTIONS[key].includes(value)) errors.push(`design.${key} must be one of: ${OPTIONS[key].join(', ')}.`);
+    if (allowed(key).length === 0) errors.push(`design.${key} is not a design setting. Known: seed, ${[...new Set([...Object.keys(OPTIONS), ...Object.keys(EXTRA)])].join(', ')}.`);
+    else if (!allowed(key).includes(value)) errors.push(`design.${key} must be one of: ${allowed(key).join(', ')}.`);
   }
   return errors;
 }

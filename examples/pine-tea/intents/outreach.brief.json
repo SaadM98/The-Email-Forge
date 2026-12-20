@@ -1,0 +1,44 @@
+{
+  "subject": "A tea for your cafe's menu?",
+  "preheader": "Wholesale tea from growers we know by name.",
+  "campaign": "wholesale-outreach",
+  "intent": "Cold outreach email to cafes about wholesale tea",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Wholesale",
+      "title": "Could your cafe\nserve better tea?",
+      "sub": "Hello, I'm Mei, founder of Pine Tea Co. We supply a small number of independent cafes with loose leaf from growers we have met.",
+      "primary": {
+        "label": "Book a tasting",
+        "url": "@call"
+      }
+    },
+    {
+      "type": "paragraph",
+      "body": "Most cafes buy tea by the box and never hear who grew it. We do it the other way round, so your menu can say exactly where each cup comes from."
+    },
+    {
+      "type": "checklist",
+      "label": "How it works",
+      "title": "What a cafe gets",
+      "items": [
+        {
+          "title": "Samples first, free",
+          "body": "Four blends to try with your own team."
+        },
+        {
+          "title": "Weekly or fortnightly delivery"
+        },
+        {
+          "title": "A one-page story for every tea on your menu"
+        }
+      ]
+    },
+    {
+      "type": "ps",
+      "body": "No call needed to start. Reply with your address and we will post the samples."
+    }
+  ],
+  "reason": "You're receiving this because you signed up at pine-tea.example."
+}

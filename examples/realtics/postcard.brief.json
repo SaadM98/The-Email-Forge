@@ -1,0 +1,29 @@
+{
+  "subject": "The Realtics Office, at a glance",
+  "preheader": "Deals, trust accounting, commissions and compliance, in one place.",
+  "reason": "You're receiving this because you're on the Realtics contact list.",
+  "campaign": "postcard",
+  "intent": "A visual postcard: one image, one line, one button",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "email-hero-office-sky.jpg",
+      "alt": "The Realtics Office dashboard over a sky painting"
+    },
+    {
+      "type": "paragraph",
+      "body": "Deals, trust accounting, commissions and compliance in one calm place, built for Ontario brokerages."
+    },
+    {
+      "type": "button",
+      "primary": {
+        "label": "Book a call",
+        "url": "@call"
+      }
+    },
+    {
+      "type": "ps",
+      "body": "Already have a time with me? I will see you then."
+    }
+  ]
+}

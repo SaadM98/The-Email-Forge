@@ -24,11 +24,37 @@ const BLOCK_FIELDS = {
   offer: ['title'],
   button: [],
   divider: [],
+  contents: ['items'],
+  checklist: ['label', 'title', 'items'],
+  faq: ['label', 'title', 'items'],
+  compare: ['label', 'title', 'items'],
+  details: ['items'],
+  links: ['label', 'title', 'items'],
+  banner: ['title'],
+  media: ['src', 'alt', 'title', 'body'],
+  columns: ['items'],
+  ps: ['body'],
   signoff: ['body'],
   closing: ['title', 'sub'],
+  table: [],
+  pricing: ['items'],
+  countdown: ['items'],
+  video: ['src', 'alt', 'url'],
+  code: ['value'],
+  callout: ['title', 'body'],
+  fineprint: ['body'],
+  progress: ['label'],
+  social: ['items'],
 };
 
 const ITEM_FIELDS = {
+  contents: ['title'],
+  checklist: ['title'],
+  faq: ['title', 'body'],
+  compare: ['title', 'body'],
+  details: ['label', 'value'],
+  links: ['title', 'url'],
+  columns: ['title', 'body'],
   stats: ['value', 'label'],
   steps: ['title', 'body'],
   cards: ['label', 'title', 'body'],
@@ -36,6 +62,9 @@ const ITEM_FIELDS = {
   pair: ['label', 'title', 'body'],
   timeline: ['tag', 'title', 'body'],
   posts: ['image', 'title', 'url'],
+  pricing: ['name', 'price'],
+  countdown: ['value', 'label'],
+  social: ['label', 'url'],
 };
 
 const isText = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -69,6 +98,37 @@ function checkButton(path, button, errors) {
   checkLink(`${path}.url`, button.url, errors);
 }
 
+/** Checks for the utility blocks: their shapes are stricter than a list of items. */
+function checkNotice(brand, block, where, errors) {
+  const count = (min, max) => Array.isArray(block.items) && (block.items.length < min || block.items.length > max) && errors.push(`${where} (${block.type}) needs ${min} to ${max} items.`);
+  if (block.type === 'table') {
+    const cols = block.columns;
+    if (!Array.isArray(cols) || cols.length < 2 || cols.length > 4 || !cols.every(isText)) { errors.push(`${where} (table).columns must be 2 to 4 text headings.`); return; }
+    if (!Array.isArray(block.rows) || block.rows.length === 0) { errors.push(`${where} (table).rows is required.`); return; }
+    block.rows.forEach((row, i) => { if (!Array.isArray(row) || row.length !== cols.length || !row.every((c) => isText(String(c)))) errors.push(`${where}.rows[${i}] must have ${cols.length} text cells, one per column.`); });
+    if (block.total !== undefined && (!Array.isArray(block.total) || block.total.length !== cols.length)) errors.push(`${where} (table).total must have ${cols.length} cells, one per column.`);
+  }
+  if (block.type === 'pricing') {
+    count(2, 3);
+    (block.items || []).forEach((item, i) => {
+      if (item && item.highlight !== undefined && typeof item.highlight !== 'boolean') errors.push(`${where}.items[${i}].highlight must be true or false.`);
+      if (item && item.primary) checkButton(`${where}.items[${i}].primary`, item.primary, errors);
+    });
+  }
+  if (block.type === 'countdown') count(2, 4);
+  if (block.type === 'social') count(2, 6);
+  if (block.type === 'callout') {
+    if (block.tone !== undefined && !['info', 'warning', 'success'].includes(block.tone)) errors.push(`${where} (callout).tone must be "info", "warning" or "success".`);
+    checkButton(`${where}.primary`, block.primary, errors);
+  }
+  if (block.type === 'progress' && !(typeof block.percent === 'number' && block.percent >= 0 && block.percent <= 100)) errors.push(`${where} (progress).percent must be a number from 0 to 100.`);
+  if (block.type === 'video') {
+    checkLink(`${where}.url`, block.url, errors);
+    if (isText(block.src) && !HTTPS.test(block.src) && !brand.assetBase) errors.push(`${where}.src is relative, so brand.assetBase is required.`);
+  }
+  if (block.type === 'quote' && block.rating !== undefined && !(typeof block.rating === 'number' && block.rating >= 1 && block.rating <= 5)) errors.push(`${where} (quote).rating must be a number from 1 to 5.`);
+}
+
 function checkBlock(brand, block, index, errors) {
   const where = `blocks[${index}]`;
   if (!block || typeof block !== 'object' || !BLOCK_TYPES.includes(block.type)) {
@@ -83,13 +143,18 @@ function checkBlock(brand, block, index, errors) {
   if (itemFields && Array.isArray(block.items)) {
     block.items.forEach((item, i) => {
       for (const field of itemFields) if (!isText((item || {})[field])) errors.push(`${where}.items[${i}].${field} is required.`);
-      if (block.type === 'posts') checkLink(`${where}.items[${i}].url`, (item || {}).url, errors);
+      if (['posts', 'links', 'social'].includes(block.type)) checkLink(`${where}.items[${i}].url`, (item || {}).url, errors);
     });
   }
+  if (block.type === 'compare' && Array.isArray(block.items) && block.items.length !== 2) errors.push(`${where} (compare) needs exactly 2 items: the old way and the new way.`);
+  if (block.type === 'columns' && Array.isArray(block.items) && (block.items.length < 2 || block.items.length > 3)) errors.push(`${where} (columns) needs 2 or 3 items.`);
+  if (block.type === 'media' && block.side !== undefined && !['left', 'right'].includes(block.side)) errors.push(`${where} (media).side must be "left" or "right".`);
+  if (block.type === 'banner') checkButton(`${where}.primary`, block.primary, errors);
   if (block.type === 'pair' && Array.isArray(block.items) && block.items.length !== 2) errors.push(`${where} (pair) needs exactly 2 items.`);
-  if (block.type === 'image' && isText(block.src) && !HTTPS.test(block.src) && !brand.assetBase) errors.push(`${where}.src is relative, so brand.assetBase is required.`);
-  if (block.type === 'image' && block.url) checkLink(`${where}.url`, block.url, errors);
+  if (['image', 'media'].includes(block.type) && isText(block.src) && !HTTPS.test(block.src) && !brand.assetBase) errors.push(`${where}.src is relative, so brand.assetBase is required.`);
+  if (['image', 'media'].includes(block.type) && block.url) checkLink(`${where}.url`, block.url, errors);
   if (block.type === 'spotlight') checkLink(`${where}.url`, block.url, errors);
+  checkNotice(brand, block, where, errors);
   if (block.type === 'stats' && Array.isArray(block.items) && (block.items.length < 2 || block.items.length > 4)) errors.push(`${where} (stats) needs 2 to 4 items.`);
   if (['hero', 'closing', 'offer', 'button'].includes(block.type)) {
     checkButton(`${where}.primary`, block.primary, errors);
@@ -100,6 +165,7 @@ function checkBlock(brand, block, index, errors) {
 
 const { validateDesign } = require('../components/variants');
 const { validateLook } = require('../components/looks');
+const { validateArchetype } = require('../components/archetypes');
 
 function validateBrief(brief, brand) {
   const errors = [];
@@ -111,8 +177,10 @@ function validateBrief(brief, brand) {
   }
   errors.push(...validateDesign(brief.design));
   errors.push(...validateLook(brief.look));
+  errors.push(...validateArchetype(brief.archetype));
+  if (brief.intent !== undefined && (typeof brief.intent !== 'string' || brief.intent.length > 200)) errors.push('brief.intent must be a short text (200 characters or fewer): what the email is for, in plain words.');
+  if (brief.issue !== undefined && (typeof brief.issue !== 'string' || brief.issue.length > 60)) errors.push('brief.issue must be a short text (60 characters or fewer), for example "Issue 12 · March".');
   brief.blocks.forEach((block, i) => checkBlock(brand, block, i, errors));
-  if (!brief.blocks.some((b) => b && b.type === 'hero')) errors.push('brief needs one hero block.');
   return errors;
 }
 

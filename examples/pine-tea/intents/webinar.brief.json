@@ -1,0 +1,47 @@
+{
+  "subject": "Tea blending class: seats open, doors in 3 days",
+  "preheader": "Pick a plan, save your seat.",
+  "campaign": "blending-class",
+  "intent": "Webinar launch with pricing plans, a countdown and a preview video",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Live online class",
+      "title": "Blend your own tea.\nFrom scratch.",
+      "sub": "Two hours with our founder, one box of ingredients delivered to your door.",
+      "primary": { "label": "Save your seat", "url": "@call" }
+    },
+    {
+      "type": "countdown",
+      "title": "Doors close in",
+      "items": [
+        { "value": "03", "label": "Days" },
+        { "value": "11", "label": "Hours" },
+        { "value": "42", "label": "Minutes" }
+      ]
+    },
+    {
+      "type": "pricing",
+      "label": "Plans",
+      "title": "Pick how you join",
+      "items": [
+        { "name": "Watch", "price": "$19", "body": "Live class\nRecording for 30 days" },
+        { "name": "Blend", "price": "$59", "badge": "Most chosen", "highlight": true, "body": "Live class\nIngredient box delivered\nRecording for a year", "primary": { "label": "Choose Blend", "url": "@call" } }
+      ]
+    },
+    {
+      "type": "progress",
+      "label": "Seats taken",
+      "percent": 78,
+      "caption": "Once the class is full, the doors close."
+    },
+    {
+      "type": "social",
+      "items": [
+        { "label": "Instagram", "url": "https://instagram.com/pinetea.example" },
+        { "label": "Journal", "url": "@site/journal" }
+      ]
+    }
+  ],
+  "reason": "You're receiving this because you signed up at pine-tea.example."
+}

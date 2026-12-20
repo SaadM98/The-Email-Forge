@@ -68,7 +68,8 @@ test('validation rejects a bad brief with messages an agent can act on', () => {
   const errors = validateBrief(bad, noAssets);
   assert.ok(errors.some((e) => /blocks\[0\]\.type must be one of/.test(e)));
   assert.ok(errors.some((e) => /assetBase is required/.test(e)));
-  assert.ok(errors.some((e) => /needs one hero block/.test(e)));
+  // A hero is optional: an email is whatever sections its request needs, so a brief with none is valid.
+  assert.ok(!errors.some((e) => /needs one hero/.test(e)));
   assert.throws(() => buildEmail(brand, bad), /Invalid input/);
 });
 

@@ -1,0 +1,32 @@
+{
+  "subject": "Last day: free shipping on every box",
+  "preheader": "Ends tonight at midnight.",
+  "campaign": "last-day",
+  "intent": "Last chance sale reminder, one offer, one button",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Ends tonight",
+      "title": "Free shipping.\nOne more day.",
+      "sub": "Every box ships free until midnight. No minimum.",
+      "primary": {
+        "label": "Shop the blends",
+        "url": "@call"
+      }
+    },
+    {
+      "type": "offer",
+      "label": "Today only",
+      "title": "Free shipping on any box",
+      "primary": {
+        "label": "Shop now",
+        "url": "@call"
+      }
+    },
+    {
+      "type": "ps",
+      "body": "Your cart is saved. It takes about a minute."
+    }
+  ],
+  "reason": "You're receiving this because you signed up at pine-tea.example."
+}

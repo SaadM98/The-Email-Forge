@@ -1,0 +1,67 @@
+{
+  "subject": "New: Smoked Pine Oolong is here",
+  "preheader": "Small batch, roasted over pine. When it is gone, it is gone.",
+  "campaign": "smoked-pine",
+  "intent": "Announce a new product launch: a limited blend",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "New blend",
+      "title": "Smoked Pine\nOolong",
+      "sub": "Roasted slowly over pine wood. Dark, sweet and a little wild.",
+      "primary": {
+        "label": "Taste it first",
+        "url": "@call"
+      }
+    },
+    {
+      "type": "banner",
+      "label": "Limited run",
+      "title": "Small batch.\nGone when it's gone.",
+      "body": "We only roast what we can taste-test properly."
+    },
+    {
+      "type": "compare",
+      "label": "What changed",
+      "title": "Not your usual oolong",
+      "items": [
+        {
+          "title": "Most smoked teas",
+          "body": "Harsh and one-note\nSmoked with chemicals\nGone from the cup in a minute"
+        },
+        {
+          "title": "Smoked Pine Oolong",
+          "body": "Soft, layered smoke\nReal pine, roasted by hand\nLingers through three steeps"
+        }
+      ]
+    },
+    {
+      "type": "checklist",
+      "label": "In the tin",
+      "title": "What you get",
+      "items": [
+        {
+          "title": "50 grams of loose leaf"
+        },
+        {
+          "title": "A brewing card from our roaster",
+          "body": "Water temperature, timing and our favourite mug."
+        },
+        {
+          "title": "Free shipping on your first tin"
+        }
+      ]
+    },
+    {
+      "type": "offer",
+      "title": "Free shipping on your first tin",
+      "body": "Use the code at checkout.",
+      "code": "PINEFIRST",
+      "primary": {
+        "label": "Get the tin",
+        "url": "@call"
+      }
+    }
+  ],
+  "reason": "You're receiving this because you signed up at pine-tea.example."
+}

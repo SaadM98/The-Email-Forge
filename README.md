@@ -50,10 +50,22 @@ An engine that always lays things out the same way makes every email feel mass-p
 
 **Say nothing, and it still differs.** With no look set, every build picks a brand-true mood from a seed: the site's own colours and fonts, used differently each time (soft, crisp, paper, tint, loud, inverse). A seed also picks the layout: header, hero, stats, steps, offer, closing and spacing. A themed look still varies, because the same preset swaps in another accent and holds only some of its layout leanings.
 
-- A new email gets a new random seed, printed as `Design seed: k7m2x9`. **Shuffle look** in the preview tries another look and layout for the same words.
+- A new email gets a new random seed, printed as `Design seed: k7m2x9`. **Shuffle design** in the preview tries another composition, look and layout for the same words.
 - The same seed always gives the same email, so editing a brief never reshuffles it under you. Keep one with `"design": { "seed": "k7m2x9" }` in the brief, or pass `--seed k7m2x9`.
 - Set a look with `"look": "spooky"` in the brief or `--look spooky`. Pin any single layout choice with `"design": { "hero": "left" }`.
 - `--seed classic` gives the original brand styling and centred layout.
+
+**The structure changes too.** Emails are not a masthead, a hero, some sections and a footer every time. A request is routed to a **composition**: twelve of them, each a different skeleton. `note` is plain text with no logo bar and no hero, like a message from a person. `postcard` opens on an image, with a line and a button. `invitation` is a framed card, `poster` is one big sentence, `digest` numbers its sections, `statlead` leads with a number, `split` sets the headline beside its facts, and so on. A hero is optional, the logo bar is optional, and the sections themselves differ by request: an event gets a ticket-stub `details` block and a `faq`, a newsletter gets a reading list, a launch gets a `banner` and a `compare`.
+
+```bash
+node scripts/design.js "invite customers to a tasting evening" --brand brand-out/brand.json
+```
+
+That prints the composition, look, the sections to reach for and the ones to leave out, before the agent writes a word. Only the footer is fixed: the legal address, the reason line and `{{unsubscribe_link}}` are in every composition, and can shrink to one quiet line.
+
+<p align="center"><img src="docs/images/compositions.png" alt="Eight different requests as eight different emails: an invitation, an announcement, a digest, a number-led report, a plain note, a postcard, a poster and a letter" width="100%"></p>
+
+Those are eight different requests, not one email reflowed. The note has no logo bar and no hero. The postcard opens on its image. Each was built from its own brief, with its own sections.
 
 Here is one set of words in six different layouts, with the brand held fixed:
 
@@ -107,7 +119,7 @@ The agent asks for your postal address and the link the button should go to, bui
 ```bash
 git clone https://github.com/SaadM98/The-Email-Forge && cd The-Email-Forge
 npm run dev          # opens the live preview for the Pine Tea example. No install needed.
-npm test             # 66 tests
+npm test             # 82 tests
 ```
 
 ## The preview page
@@ -154,7 +166,7 @@ checks, not as ground truth.
 
 ## Blocks
 
-Seventeen blocks, all plain-text fields. Full reference in [references/blocks.md](references/blocks.md).
+Thirty-six blocks you can write, all plain-text fields. Full reference in [references/blocks.md](references/blocks.md).
 
 | Block | For |
 | --- | --- |
@@ -169,8 +181,13 @@ Seventeen blocks, all plain-text fields. Full reference in [references/blocks.md
 | `offer` | A dark banner with a code and a button |
 | `button` `image` | A standalone call to action; a full-width image |
 | `signoff` `closing` | The sender's name and title; the final call to action |
+| `checklist` `faq` | A ticked list; questions and answers as plain type, a "Q" mark or panels |
+| `compare` | Two columns set against each other: old way and new way |
+| `details` | Date, time, place, price as a ticket stub, ruled rows or big type |
+| `links` `columns` | A reading list with arrows or numbers; two or three short columns |
+| `banner` `media` `ps` | An edge-to-edge statement band; an image beside its text; a postscript |
 
-The header and footer are added for you. The footer carries the legal address, the reason line and `{{unsubscribe_link}}`.
+The footer is always added: it carries the legal address, the reason line and `{{unsubscribe_link}}`. The header is added unless the composition drops it, and a hero is optional. A digest also adds its own `contents` list.
 
 ## The brief
 
@@ -216,7 +233,7 @@ Every rule here exists because a real email broke. They are written up, with wha
 
 | | |
 | --- | --- |
-| Builds, checks, the 18 blocks, the layout designs and the looks | 66 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
+| Builds, checks, the 36 blocks, the compositions, the layout designs and the looks | 82 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
 | Brand extraction | A real-browser test against a local page, plus the 10-site run above |
 | Copy email | Clipboard contents captured and inspected in Chrome: rendered rich text, edits included, no preview line, no comments |
 | Layout | Rendered in Chrome at desktop and phone widths |
@@ -243,10 +260,11 @@ roadmap as a possible build target here.
 ```
 SKILL.md                 the workflow an agent follows
 AGENTS.md                the same, for agents that read AGENTS.md
-components/              the blocks, theme and layout. The only code that writes HTML
+components/              the blocks, compositions (archetypes, frames, heroes), theme and layout. The only code that writes HTML
 scripts/extract-brand.js measure a site into brand.json (+ extract/ for the probe, deriving and colour maths)
 scripts/build.js         brand.json + brief.json -> email.html, paste.html, email.txt, preview.html (new design each run, --seed to repeat one)
 scripts/serve.js         live preview on localhost
+scripts/design.js        the design brief: composition, look and sections for a request, before the brief is written
 scripts/lint.js          the checks
 examples/                a real brand (Realtics) and a fictional one (Pine Tea Co.)
 references/              block reference, writing guide, email-client rules

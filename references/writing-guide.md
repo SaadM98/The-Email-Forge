@@ -6,6 +6,12 @@ Read this before writing a brief. The builder makes the email look right. It can
 Decide the one thing the reader should do. Every block serves it. The hero button and the closing button ask for the same action.
 If you need two asks, send two emails.
 
+## Choose the shape first
+Before you write, decide what shape the email is. A thank-you is a few paragraphs and a name: no hero, no logo bar, no banner. A
+lookbook is an image, a line and a button. An invitation is a headline and a ticket of facts. A report leads with a number. Run
+`node scripts/design.js "<what the email is for>"` and follow its list of sections to reach for and sections to leave out. If every
+email you write opens with a headline, three stats and a dark offer, you have written one email many times.
+
 ## The subject line
 - 30 to 50 characters. Phones cut off at about 40.
 - Say what is inside or what the reader gets. Specific beats clever: "Your audit package, built in one click" beats "Big news!".

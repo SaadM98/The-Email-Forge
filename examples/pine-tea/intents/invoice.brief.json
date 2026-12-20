@@ -1,0 +1,39 @@
+{
+  "subject": "Your Pine Tea order #4821 is confirmed",
+  "preheader": "Three boxes, shipping Thursday.",
+  "campaign": "order-confirmation",
+  "intent": "Order confirmation and receipt for a purchase",
+  "blocks": [
+    {
+      "type": "callout",
+      "tone": "success",
+      "title": "Thanks, your order is confirmed.",
+      "body": "We're packing it now. It ships Thursday and should arrive within five working days.",
+      "primary": { "label": "Track your order", "url": "@call" }
+    },
+    {
+      "type": "table",
+      "title": "Your receipt",
+      "columns": ["Item", "Qty", "Price"],
+      "rows": [
+        ["Morning Pine, 100 g", "2", "$24.00"],
+        ["Cedar Smoke, 100 g", "1", "$13.00"],
+        ["Shipping", "1", "$0.00"]
+      ],
+      "total": ["Total", "", "$37.00"]
+    },
+    {
+      "type": "details",
+      "items": [
+        { "label": "Order", "value": "#4821" },
+        { "label": "Ships to", "value": "12 Cedar Row, Toronto" },
+        { "label": "Arrives", "value": "Within 5 working days" }
+      ]
+    },
+    {
+      "type": "fineprint",
+      "body": "Questions about this order? Reply to this email and a person will answer."
+    }
+  ],
+  "reason": "You're receiving this because you placed an order at pine-tea.example."
+}

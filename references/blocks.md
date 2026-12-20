@@ -1,6 +1,7 @@
 # Block reference
 
-An email is `hero`, then any content blocks, then `signoff` and/or `closing`. The header and footer are added for you.
+An email is whatever sections its request needs. A `hero` is optional (a plain note has none), and some compositions drop the logo bar too.
+The footer is always added for you, with the legal address and unsubscribe link. Run `node scripts/design.js "<what the email is for>"` to see which sections suit a request.
 All text is plain text: `**bold**` for emphasis, `\n` for a line break. Never write HTML. Anything an agent writes is escaped.
 
 Every block accepts an optional `top` (pixels of space above it) when the default spacing is wrong.
@@ -21,7 +22,7 @@ A button is `{ "label": "Book a call", "url": "@call" }`.
 
 ## Blocks
 
-### `hero` (required, first)
+### `hero` (optional)
 `eyebrow` (small pill), `title`, `sub`, `primary` (required button), `secondary` (optional button), `note` (small line under the buttons).
 Keep the title under 10 words. One primary button.
 
@@ -67,6 +68,33 @@ Keep the title under 10 words. One primary button.
 ### `button`
 `primary` (required), `secondary`. A standalone call to action between sections.
 
+### `checklist`
+`label`, `title`, `items` (each `title`, optional `body`). A tick, a dot or a number beside each line, by design setting.
+
+### `faq`
+`label`, `title`, `items` (each `title` is the question, `body` the answer). Plain type between hairlines, a "Q" mark, or panels.
+
+### `compare`
+`label`, `title`, `items`: exactly 2, each `title` and `body`. Each line of `body` becomes a bullet. The old way on the left, the new way highlighted on the right.
+
+### `details`
+`items` (each `label`, `value`), optional `label` and `title`. Date, time, place, price. A ticket stub, ruled rows or big type.
+
+### `links`
+`label`, `title`, `items` (each `title`, `url`, optional `body`). A reading list, with arrows, large numbers or underlined headlines.
+
+### `columns`
+`items`: 2 or 3, each `title` and `body`, optional `label` and `title`. Short text columns under a rule, in panels, or with a large number.
+
+### `banner`
+`title`, optional `body`, `label` and `primary`. An edge-to-edge statement band in the accent colour (or ink). Use it once.
+
+### `media`
+`src`, `alt`, `title`, `body`, optional `label`, `side` (`left` or `right`), `url`, `linkLabel`. An image beside its text.
+
+### `ps`
+`body`. A postscript line.
+
 ### `divider`
 No fields. A quiet break between sections: the look's emoji ornament three times, or a hairline when the look has none. Use it once, before the middle of a longer email.
 
@@ -96,8 +124,32 @@ or name individual settings to pin them. Unnamed settings still vary.
 | `footer` | `card`, `plain` | Dark card, or plain under a hairline |
 | `density` | `0.8`, `1`, `1.2` | Spacing between sections |
 | `scale` | `0.9`, `1`, `1.1` | Headline size |
+| `details` | `stub`, `rows`, `big` | The facts block as a ticket stub, ruled rows or big centred type |
+| `columns` | `rule`, `card`, `number` | Columns under a rule, in panels, or with large numbers |
+| `faq` | `lines`, `q`, `card` | Questions between hairlines, with a "Q" mark, or in panels |
+| `checklist` | `tick`, `dot`, `number` | The mark beside each line |
+| `links` | `arrows`, `numbered`, `plain` | The reading list marker |
+| `compare` | `panel`, `split` | Two boxes, or two columns split by a line |
 
 `"seed": "classic"` is the original centred layout. A seeded pick never puts two tinted panels back to back; an explicit setting is never changed.
+
+## Utility blocks: receipts, plans, codes, alerts
+
+These cover transactional and one-piece emails. Plain-text fields like every other block.
+
+| Block | Fields | Notes |
+| --- | --- | --- |
+| `table` | `columns` (2 to 4 headings), `rows` (arrays, one cell per column), `total`? (one cell per column), `title`?, `label`? | Amount columns right-align on their own. |
+| `pricing` | `items` (2 or 3): `name`, `price`, `period`?, `body`? (one feature per line), `badge`?, `highlight`?, `primary`?. `title`?, `label`? | One item can be `highlight: true`. |
+| `countdown` | `items` (2 to 4): `value`, `label`. `title`? | A picture of the numbers you write, not a live clock. The build warns about this. |
+| `video` | `src`, `alt`, `url`, `label`?, `duration`? | A thumbnail with a play bar under it. Needs a hosted image. |
+| `code` | `value`, `label`?, `note`? | Sign-in codes, confirmation numbers, discount codes. |
+| `callout` | `title`, `body`, `tone`? (`info`, `warning`, `success`), `primary`? | Outages, policy changes, security notes. |
+| `fineprint` | `body` | Small centred disclaimer. |
+| `progress` | `label`, `percent` (0 to 100), `caption`?, `title`? | The percent is yours; nothing is computed. |
+| `social` | `items` (2 to 6): `label`, `url` | Text pills, no icons (icons would need hosted images). |
+
+`quote` also takes `rating` (1 to 5) for a row of stars above it. A QR code needs a hosted image: add it as an `image` block.
 
 ## Choosing blocks
 
@@ -109,6 +161,14 @@ or name individual settings to pin them. Unnamed settings still vary.
 | Promotion | hero, offer, grid, closing |
 | Newsletter | hero, posts, spotlight, closing |
 | Case study | hero, quote, stats, closing |
+| Event invitation | hero, details, columns, faq, ps |
+| Launch | hero, banner, compare, checklist, offer |
+| Personal note | paragraph, paragraph, ps, signoff (no hero) |
+| Photo or lookbook | image, paragraph, button (no hero) |
+| Receipt or booking | callout, table, details, button, fineprint |
+| Sign-in code | paragraph, code, button, fineprint |
+| Pricing or class launch | hero, countdown, pricing, progress, social |
+| Newsletter (digest) | hero, links, feature, columns, quote, signoff |
 
 Six or fewer content blocks. If it does not fit one clear goal, it is two emails.
 

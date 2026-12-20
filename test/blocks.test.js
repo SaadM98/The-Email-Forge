@@ -83,7 +83,7 @@ test('a light footer shows the dark logo and a dark footer shows the light logo'
 });
 
 test('block list is the documented list', () => {
-  assert.deepStrictEqual([...BLOCK_TYPES].sort(), ['button', 'cards', 'closing', 'divider', 'feature', 'grid', 'hero', 'image', 'offer', 'pair', 'paragraph', 'posts', 'quote', 'signoff', 'spotlight', 'stats', 'steps', 'timeline'].sort());
+  assert.deepStrictEqual([...BLOCK_TYPES].sort(), ['banner', 'button', 'cards', 'checklist', 'closing', 'columns', 'compare', 'contents', 'details', 'divider', 'faq', 'links', 'media', 'ps', 'feature', 'grid', 'hero', 'image', 'offer', 'pair', 'paragraph', 'posts', 'quote', 'signoff', 'spotlight', 'stats', 'steps', 'timeline', 'table', 'pricing', 'countdown', 'video', 'code', 'callout', 'fineprint', 'progress', 'social'].sort());
 });
 
 test('the Pine Tea example (no logo, own fonts and colours) builds and passes every check', () => {

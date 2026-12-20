@@ -1,0 +1,27 @@
+{
+  "subject": "Your Pine Tea sign-in code",
+  "preheader": "It expires in ten minutes.",
+  "campaign": "sign-in-code",
+  "intent": "Magic link sign-in code, security notice",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "body": "Use this code to sign in to your Pine Tea account. It works once and expires in ten minutes."
+    },
+    {
+      "type": "code",
+      "label": "Your code",
+      "value": "482 913",
+      "note": "Never share this code with anyone."
+    },
+    {
+      "type": "button",
+      "primary": { "label": "Open Pine Tea", "url": "@call" }
+    },
+    {
+      "type": "fineprint",
+      "body": "If you didn't ask for this code, you can ignore this email. Your account is safe."
+    }
+  ],
+  "reason": "You're receiving this because someone asked to sign in to your account at pine-tea.example."
+}

@@ -25,7 +25,7 @@ Read on 2026-12-19; read means skimmed the README and, where noted, one referenc
 Not read yet: other skills may already do part of this. Re-check before launch.
 
 ## Status (2026-12-19)
-- Phase 1 done: builder, 17 blocks, checks, plain-text output. MJML not evaluated; the components are hand-written tables.
+- Phase 1 done: builder, 27 blocks, checks, plain-text output. MJML not evaluated; the components are hand-written tables.
 - Phase 2 done: extractor built. Kill test run on 10 public sites: 9 of 10 met the four fixed criteria (real browser, heading font, filled main button, readable text). Colours were also compared with screenshots on several sites, which found and fixed four real errors. 9 of 10 sites had an inline-SVG logo that email cannot use, so the builder falls back to the brand name as text.
 - Phase 3 done: live-edit preview page with rendered copy, subject copy, live reload.
 - Phase 4 partly done: `SKILL.md` and `AGENTS.md` written, used only in Claude Code. Evaluation set against a plain agent not run. Codex and Grok Build not tested.
@@ -38,3 +38,10 @@ Not read yet: other skills may already do part of this. Re-check before launch.
 ## Update (2026-12-19, later): layout designs
 - Every build now picks a seeded layout design (header, hero, eyebrow, stats, steps, cards, offer, signoff, closing, footer, spacing, headline scale) over a fixed brand, so repeated emails no longer share one skeleton. `--seed` and `brief.design` repeat or pin a design; the live preview has Shuffle design.
 - Not done: more block types, image-led variants, and a design review by someone other than the author. Variants were viewed in Chrome only.
+
+## Update (2026-12-19, latest): compositions
+- A composition is the whole skeleton of an email. Twelve of them (letter, note, postcard, editorial, announcement, statlead, showcase, split, sequence, invitation, poster, digest), routed from what the email is for and what blocks it has, with an anti-repeat history per brief. A hero is optional and the logo bar is optional; only the footer is fixed, and it can shrink to one line.
+- Nine new section types (checklist, faq, compare, details, links, columns, banner, media, ps) with seeded styles, so sections differ and not only the frame. `scripts/design.js` prints the composition, look and section menu for a request.
+- Not done: more compositions (receipt, changelog, survey), image-led looks, real-client rendering, and a human design review. All viewed in Chrome only.
+
+Update: nine utility blocks added (table, pricing, countdown, video, code, callout, fineprint, progress, social) plus an optional star rating on quote, for 36 blocks. The router now scores a request against every category instead of taking the first match, and has notice, cause and component categories and two new compositions (notice, component). Aimed at matching the range of emails Forge's own use-case list covers. Still open: a coverage test over that list, example briefs reviewed against more seeds, and rendering checks in real mail clients.

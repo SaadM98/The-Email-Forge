@@ -1,0 +1,77 @@
+{
+  "subject": "The Pine Tea Letter: March",
+  "preheader": "Three things worth reading, and what is steeping.",
+  "campaign": "newsletter-march",
+  "intent": "Monthly newsletter roundup for customers",
+  "issue": "Issue 12 · March",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "This month",
+      "title": "What we are\nsteeping on",
+      "sub": "A short note from the roastery, and three things we think you will like.",
+      "primary": {
+        "label": "Read it online",
+        "url": "@call"
+      }
+    },
+    {
+      "type": "links",
+      "label": "Worth your time",
+      "title": "Three reads",
+      "items": [
+        {
+          "title": "Why we never rush a rinse",
+          "body": "A two-minute read on the step most people skip.",
+          "url": "https://pine-tea.example/journal/rinse"
+        },
+        {
+          "title": "A visit to the Shizuoka hills",
+          "body": "Notes from our trip to meet a grower.",
+          "url": "https://pine-tea.example/journal/shizuoka"
+        },
+        {
+          "title": "Cold brew, properly",
+          "body": "Eight hours, one jar, no sweetener.",
+          "url": "https://pine-tea.example/journal/cold-brew"
+        }
+      ]
+    },
+    {
+      "type": "feature",
+      "label": "From the roastery",
+      "title": "The week we burnt a batch",
+      "body": "A small mistake, a good lesson, and the reason our roasting log now has a second signature. It is the sort of thing we would rather tell you than hide."
+    },
+    {
+      "type": "columns",
+      "label": "On the shelf",
+      "title": "Three blends this month",
+      "items": [
+        {
+          "title": "Spring Sencha",
+          "body": "Grassy and bright."
+        },
+        {
+          "title": "Roasted Barley",
+          "body": "Warm, toasty, caffeine free."
+        },
+        {
+          "title": "Jasmine Pearls",
+          "body": "Hand-rolled, floral."
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "quote": "I did not know tea could taste like this until I tried the sencha.",
+      "name": "A customer",
+      "role": "Toronto"
+    },
+    {
+      "type": "signoff",
+      "body": "Thanks for reading. Reply and tell us what you would like to see next month."
+    }
+  ],
+  "reason": "You're receiving this because you signed up at pine-tea.example."
+}

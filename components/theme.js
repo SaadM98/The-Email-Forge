@@ -10,8 +10,9 @@ const SANS_FALLBACK = "-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,s
 
 const { CLASSIC } = require('./variants');
 const { CLASSIC_STYLE } = require('./looks');
+const { CLASSIC_FRAME } = require('./archetypes');
 
-function createTheme(brand, campaign, design = CLASSIC, style = CLASSIC_STYLE) {
+function createTheme(brand, campaign, design = CLASSIC, style = CLASSIC_STYLE, frame = CLASSIC_FRAME) {
   const colors = brand.colors;
   const fonts = brand.fonts || {};
   const radius = Object.assign({ card: 8, image: 16, button: 64 }, brand.radius);
@@ -20,6 +21,8 @@ function createTheme(brand, campaign, design = CLASSIC, style = CLASSIC_STYLE) {
     campaign,
     D: design,
     S: style,
+    A: frame,
+    state: { section: 0 },
     C: Object.assign(
       { buttonBg: colors.ink, buttonText: colors.bg, footerBg: '#000000', footerText: colors.bg, footerMuted: colors.muted },
       colors,

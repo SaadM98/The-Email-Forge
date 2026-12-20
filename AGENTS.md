@@ -9,12 +9,15 @@ The full workflow is in [SKILL.md](SKILL.md). Follow it. In short:
    and the link the button should go to.
 2. `node scripts/extract-brand.js <site> --out brand-out` measures the site's real colours, fonts, shapes and logo.
    Read `brand-out/extract-report.json` and `site.png`. Fix what it flags.
-3. Write `brief.json` using the blocks in [references/blocks.md](references/blocks.md) and the advice in
-   [references/writing-guide.md](references/writing-guide.md). Plain text only, never HTML.
+3. Design first: `node scripts/design.js "<what the email is for>" --brand brand-out/brand.json` names the composition, the sections to
+   use and the ones to leave out ([references/design-system.md](references/design-system.md)). The structure is not fixed: a hero and a
+   logo bar are optional, and a note or a postcard may have neither. Then write `brief.json` using the blocks in
+   [references/blocks.md](references/blocks.md) and the advice in [references/writing-guide.md](references/writing-guide.md).
+   Plain text only, never HTML.
 4. `node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open` opens a live preview. Edit the brief and it updates.
-   Every email gets a fresh seed that sets its look (palette, type, shapes) and layout, shown in the preview. Set `look` in the brief from the feel
-   the user asks for (read [references/looks.md](references/looks.md)). "Shuffle look" tries another; `design.seed` keeps one.
-   Also vary the blocks you choose and their order, so two emails do not share a skeleton.
+   Every email gets a fresh seed that sets its composition, look (palette, type, shapes) and layout, shown in the preview. Set `look` in the brief from the feel
+   the user asks for (read [references/looks.md](references/looks.md)). "Shuffle design" tries another; `design.seed` keeps one.
+   Also choose different sections for different requests, so two emails do not share a skeleton.
    The user can also click into the email and type.
 5. Fix every ERROR the build reports. Tell the user about warnings.
 6. The user clicks **Copy email** and pastes into their sender. Never send anything yourself.

@@ -179,11 +179,11 @@ function pickFrom(list, random) { return list[Math.floor(random() * list.length)
  * brand -> the brand the components draw with, plus style knobs, layout hints and notes.
  * Pure: same inputs, same output.
  */
-function resolveLook({ brand, look, seed: rawSeed = null }) {
+function resolveLook({ brand, look, seed: rawSeed = null, pool = null }) {
   const seed = String(rawSeed) === 'classic' ? null : rawSeed;
   const random = seeded(`${seed === null ? 'forge' : seed}:look`);
   let spec = typeof look === 'string' ? { base: look } : { ...(look || {}) };
-  if (look === undefined || look === null) spec = { base: seed === null || seed === undefined ? 'classic' : pickFrom(MOOD_NAMES, random) };
+  if (look === undefined || look === null) spec = { base: seed === null || seed === undefined ? 'classic' : pickFrom(pool && pool.length ? pool : MOOD_NAMES, random) };
   if (spec.base === 'random') spec.base = pickFrom(PRESET_NAMES, random);
   const base = spec.base || 'classic';
 
@@ -249,4 +249,28 @@ function resolveLook({ brand, look, seed: rawSeed = null }) {
   return { brand: effective, style, hints, notes: repaired.notes, name: spec.name || base, base, themed };
 }
 
-module.exports = { resolveLook, validateLook, derivePalette, repairContrast, CLASSIC_STYLE, MOOD_NAMES, PRESET_NAMES, KNOWN, PRESETS };
+/**
+ * A theme named in the request ("a Halloween party", "dark and moody", "like Apple") as a preset name, or null. Used only when the
+ * brief sets no look, so the brand stays recognisable unless the person asked for a feel. Order matters: the first match wins.
+ */
+const THEME_WORDS = [
+  ['spooky', /\b(hallo?ween|spooky|haunt|ghost|scary|witch|zombie|trick.or.treat)/],
+  ['festive', /\b(christmas|xmas|holiday|festive|winter|new year|hanukkah|santa|snow|seasonal greetings)/],
+  ['party', /\b(birthday|party|circus|carnival|clown|confetti|celebrat|fiesta|kids?)\b/],
+  ['luxe', /\b(luxur|premium|exclusive|gold|black.tie|couture|bespoke|high.end)/],
+  ['tech', /\b(neon|cyber|hacker|developer|terminal|futur|sci.?fi|gaming)/],
+  ['retro', /\b(retro|vintage|nostalg|70s|80s|90s|throwback|old.school)/],
+  ['nature', /\b(organic|wellness|botanical|garden|eco\b|sustainab|earthy|natural|green)/],
+  ['pastel', /\b(pastel|dreamy|soft and|gentle|baby|cute)/],
+  ['editorial', /\b(editorial|magazine|longform|essay|journal)/],
+  ['midnight', /\b(dark|midnight|moody|noir|night)/],
+  ['bold', /\b(bold|loud|punchy|brutal|high.energy)/],
+  ['product', /\b(minimal|clean|apple|sleek|simple and|quiet)/],
+];
+function detectTheme(text) {
+  const t = String(text || '').toLowerCase();
+  const hit = THEME_WORDS.find(([, re]) => re.test(t));
+  return hit ? hit[0] : null;
+}
+
+module.exports = { detectTheme, resolveLook, validateLook, derivePalette, repairContrast, CLASSIC_STYLE, MOOD_NAMES, PRESET_NAMES, KNOWN, PRESETS };

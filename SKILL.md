@@ -36,8 +36,19 @@ navigation. It writes `brand-out/brand.json`, `extract-report.json` (every field
 - Images in the email must be hosted on https. Use images from the user's own site (JPG or PNG) or tell the user where to upload them.
   Set `assetBase` to the folder they will host them in.
 
-## 3. Write the brief
-Read `references/writing-guide.md` first, then pick blocks from `references/blocks.md`. Create `brief.json`:
+## 3. Design the email, then write the brief
+**Design first.** Decide what shape this email should have before you write a word. Run:
+```bash
+node scripts/design.js "<what the email is for, in the user's words>" --brand brand-out/brand.json
+```
+It prints the composition that suits the request (a framed invitation, a plain note, a postcard that is only an image, a poster, a
+digest, a number-led report, ...), the look to set, the sections to reach for and the sections to leave out. Read
+`references/design-system.md`. **The structure is not fixed.** A hero is optional and the logo bar is optional, and many emails
+should have neither: a thank-you is a few paragraphs of text, a lookbook is an image and a button, a sale is one big sentence.
+Only the footer (legal address, reason line, unsubscribe link) is always there, and it can be one quiet line. Put `"intent"` in
+the brief (what the email is for, in plain words) so the build routes to the same composition you designed.
+
+Then read `references/writing-guide.md`, pick sections from `references/blocks.md`, and create `brief.json`:
 
 ```json
 {
@@ -62,18 +73,19 @@ brief. Read `references/looks.md` for the presets, the words that map to each, a
 Leave `look` out when they say nothing: each build then gets a different brand-true mood. Use `"look": "brand"` only when they
 want the site's exact styling. A look never changes the brand name, logo, links or address.
 
-**Make it different from the last one.** Every build already gets a fresh look and layout design (see step 4), but the emails also
-look alike when the structure repeats. Vary which blocks you choose and in what order. Do not open every email with the same
-hero, stats and offer sequence. Lead with a quote, a short letter, an offer or a timeline when it fits the goal. If you built
-an earlier email in this session, change the composition, not just the words.
+**Make it different from the last one.** Every build already gets a fresh composition, look and layout (see step 4), but emails still
+feel alike when the sections repeat. Choose sections for the request, not out of habit: an event wants `details` and `faq`, a
+newsletter wants `links` and `columns`, a launch wants a `banner` and a `compare`, outreach wants plain `paragraph`s and a `ps`.
+`design.js` lists what to reach for and what to leave out. Do not open every email with the same hero, stats and offer. If you
+built an earlier email in this session, change the shape, not just the words.
 
 ## 4. Preview and edit
 ```bash
 node scripts/serve.js --brand brand-out/brand.json --brief brief.json --open
 ```
-Opens a live preview. Each run picks a fresh seed, which sets the look and the layout together. The bottom of the page shows
-them, for example `spooky · Design k7m2x9`. When you edit `brief.json` the page updates by itself and the design does not
-change. **Shuffle look** tries another look and layout for the same words. A look you set in the brief stays in its theme but
+Opens a live preview. Each run picks a fresh seed, which sets the composition, look and layout together. The bottom of the page shows
+them, for example `invitation · spooky · Design k7m2x9`. When you edit `brief.json` the page updates by itself and the design does not
+change. **Shuffle design** tries another composition, look and layout for the same words. A look you set in the brief stays in its theme but
 varies its accent and layout. To keep one exact email, put `"design": { "seed": "k7m2x9" }` in the brief. Never tell the user two emails will match, and never pin a seed unless they like it. The user can also switch on **Edit text** and click
 into the email to type, and the page shows the result. If the brief has an error the last good version stays on screen with the
 problem shown above it.

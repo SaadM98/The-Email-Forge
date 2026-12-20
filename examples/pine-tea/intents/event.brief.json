@@ -1,0 +1,78 @@
+{
+  "subject": "You're invited: an evening of slow tea",
+  "preheader": "Saturday evening, twelve seats, four pours.",
+  "campaign": "tasting-evening",
+  "intent": "Invite customers to an in-person tea tasting evening",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "You're invited",
+      "title": "An evening of\nslow tea",
+      "sub": "Twelve seats, four small pours, and the people who grow what is in your cup.",
+      "primary": {
+        "label": "Save my seat",
+        "url": "@call"
+      }
+    },
+    {
+      "type": "details",
+      "items": [
+        {
+          "label": "Date",
+          "value": "Saturday, 14 March"
+        },
+        {
+          "label": "Time",
+          "value": "6:30 pm, doors at 6:00"
+        },
+        {
+          "label": "Place",
+          "value": "Pine Tea Co., 5 Leaf Lane"
+        },
+        {
+          "label": "Price",
+          "value": "Free for subscribers"
+        }
+      ]
+    },
+    {
+      "type": "columns",
+      "label": "The pours",
+      "title": "Four cups, in order",
+      "items": [
+        {
+          "title": "First",
+          "body": "A green tea so light it needs a quiet room."
+        },
+        {
+          "title": "Second",
+          "body": "Our roasted oolong, the one people ask about."
+        },
+        {
+          "title": "Last",
+          "body": "Something aged, served with a story."
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "label": "Before you come",
+      "title": "Small questions",
+      "items": [
+        {
+          "title": "Do I need to know about tea?",
+          "body": "No. Come curious. We will explain every cup."
+        },
+        {
+          "title": "Can I bring a friend?",
+          "body": "Yes, reply with their name and we will hold a second seat."
+        }
+      ]
+    },
+    {
+      "type": "ps",
+      "body": "Seats go quickly. If your plans change, tell us and we will pass your seat on."
+    }
+  ],
+  "reason": "You're receiving this because you signed up at pine-tea.example."
+}

@@ -94,6 +94,11 @@ function card(theme, item) {
   ${inner}
 </td></tr></table>`;
   }
+  if (D.cards === 'topbar') {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.panel}" style="background-color:${C.panel};border-top:4px solid ${C.accent || C.ink};margin-bottom:10px;"><tr><td style="padding:26px 28px 30px 28px;">
+  ${inner}
+</td></tr></table>`;
+  }
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.panel}" style="background-color:${C.panel};border-radius:${R.card}px;margin-bottom:8px;"><tr><td style="padding:28px 28px 30px 28px;">
   ${inner}
 </td></tr></table>`;

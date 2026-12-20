@@ -8,7 +8,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { execFile } = require('child_process');
-const { buildEmail } = require('./build');
+const { buildEmail, freshSeed } = require('./build');
 const { newSeed } = require('../components/variants');
 const { renderPreview, previewData } = require('./preview');
 
@@ -25,6 +25,7 @@ function createServer({ brandPath, briefPath, seed = null }) {
   let pinned = false;
   let lastGood = null;
   let current = null;
+  let lastArchetype = null;
 
   function rebuild() {
     try {
@@ -32,6 +33,7 @@ function createServer({ brandPath, briefPath, seed = null }) {
       const brief = JSON.parse(fs.readFileSync(briefPath, 'utf8'));
       pinned = Boolean(brief.design && brief.design.seed !== undefined && brief.design.seed !== '');
       lastGood = { ...buildEmail(brand, brief, { seed: designSeed }), brandName: brand.name };
+      lastArchetype = lastGood.meta.archetype ? lastGood.meta.archetype.name : null;
       current = { ...lastGood, error: null };
     } catch (error) {
       const placeholder = {
@@ -49,7 +51,10 @@ function createServer({ brandPath, briefPath, seed = null }) {
       if (req.headers['x-forge'] !== '1') { res.writeHead(403).end(); return; }
       res.setHeader('Content-Type', 'application/json');
       if (pinned) { res.writeHead(409).end(JSON.stringify({ error: 'This brief pins design.seed. Remove it from the brief to shuffle.' })); return; }
-      designSeed = newSeed();
+      // Shuffle steers away from the composition on screen, so it is a different email, not a recolour of the same one.
+      let seedBrief = null;
+      try { seedBrief = JSON.parse(fs.readFileSync(briefPath, 'utf8')); } catch { /* an invalid brief still gets a plain new seed */ }
+      designSeed = seedBrief ? freshSeed(seedBrief, lastArchetype ? [lastArchetype] : []) : newSeed();
       rebuild();
       res.writeHead(current && current.error ? 409 : 200).end(JSON.stringify({ seed: designSeed, error: current && current.error }));
       return;

@@ -86,7 +86,7 @@ const SCRIPT = `
     else if (errors) { state.className = 'state err'; state.textContent = errors + ' problem' + (errors > 1 ? 's' : '') + ' to fix'; }
     else { state.className = 'state warn'; state.textContent = warns + ' suggestion' + (warns > 1 ? 's' : ''); }
     $('toggle-list').style.display = data.findings.length ? '' : 'none';
-    var seedEl = $('seed'); if (seedEl) seedEl.textContent = data.design ? (data.look ? data.look.name + ' \u00b7 ' : '') + 'Design ' + data.design.seed : '';
+    var seedEl = $('seed'); if (seedEl) seedEl.textContent = data.design ? (data.archetype ? data.archetype.name + ' \u00b7 ' : '') + (data.look ? data.look.name + ' \u00b7 ' : '') + 'Design ' + data.design.seed : '';
   }
 
   function load(next) {
@@ -170,7 +170,7 @@ const SCRIPT = `
   shuffleBtn.onclick = function () {
     fetch('/shuffle', { method: 'POST', headers: { 'X-Forge': '1' } }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); }).then(function (res) {
       if (!res.ok) { say(res.body.error || 'Could not shuffle.'); return; }
-      say('New look ' + res.body.seed + '.');
+      say('New design ' + res.body.seed + '.');
     }, function () { say('Could not reach the preview server.'); });
   };
 
@@ -193,6 +193,7 @@ function previewData({ html, paste, text, meta, findings, live = false, error = 
   return {
     design: meta.design || null,
     look: meta.look || null,
+    archetype: meta.archetype || null,
     html,
     paste,
     text,
@@ -219,7 +220,7 @@ function renderPreview({ brandName, ...rest }) {
   <div class="mark">The Email Forge<span>${plain(brandName)}</span></div>
   <div class="seg"><button id="desk" aria-pressed="true">Desktop</button><button id="phone" aria-pressed="false">Phone</button></div>
   <label class="switch"><input type="checkbox" id="edit"> Edit text</label>
-  <button class="btn" id="shuffle" title="Try a different look and layout for the same words">Shuffle look</button>
+  <button class="btn" id="shuffle" title="Try a different composition, look and layout for the same words">Shuffle design</button>
   <button class="btn" id="c-subject">Copy subject</button>
   <button class="btn dark" id="c-email">Copy email</button>
 </div></header>

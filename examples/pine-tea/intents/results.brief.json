@@ -1,0 +1,75 @@
+{
+  "subject": "Our year in tea, by the numbers",
+  "preheader": "What we grew, shipped and learned.",
+  "campaign": "year-in-review",
+  "intent": "Annual results report for customers",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Year in review",
+      "title": "A year of\nslow tea",
+      "sub": "Here is what you helped us do, in three numbers and one honest note.",
+      "primary": {
+        "label": "See the full report",
+        "url": "@call"
+      }
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "value": "14",
+          "label": "growers we visited"
+        },
+        {
+          "value": "9",
+          "label": "new blends tasted and kept"
+        },
+        {
+          "value": "2",
+          "label": "blends we dropped"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "label": "Looking back",
+      "title": "What we got right, and wrong",
+      "items": [
+        {
+          "title": "Got wrong",
+          "body": "Shipped too fast in summer\nToo many tin sizes"
+        },
+        {
+          "title": "Got right",
+          "body": "Stayed small\nVisited every grower\nKept loose leaf only"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "label": "Next year",
+      "title": "Questions you asked",
+      "items": [
+        {
+          "title": "Will prices change?",
+          "body": "Not for subscribers this year."
+        },
+        {
+          "title": "Will you open a shop?",
+          "body": "One day. Not yet."
+        }
+      ]
+    },
+    {
+      "type": "closing",
+      "title": "Thank you for the year",
+      "sub": "Here is to the next one.",
+      "primary": {
+        "label": "Visit the shop",
+        "url": "@call"
+      }
+    }
+  ],
+  "reason": "You're receiving this because you signed up at pine-tea.example."
+}

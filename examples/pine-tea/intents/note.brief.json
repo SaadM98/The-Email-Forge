@@ -1,0 +1,25 @@
+{
+  "subject": "A quick thank you",
+  "preheader": "No offer inside. I just wanted to say it properly.",
+  "reason": "You're receiving this because you signed up at pine-tea.example.",
+  "campaign": "thank-you-note",
+  "intent": "A personal thank-you note from the founder to a customer, plain and short",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "body": "Hello,\n\nI was packing orders this morning and your name came up twice in the notes from this month. I wanted to say thank you properly, not with a coupon."
+    },
+    {
+      "type": "paragraph",
+      "body": "You have been drinking our tea for a while now. That means we get to keep buying from the same small group of growers, and that is the whole business."
+    },
+    {
+      "type": "ps",
+      "body": "If a tea ever lets you down, hit reply. It comes straight to me."
+    },
+    {
+      "type": "signoff",
+      "body": "Thank you,"
+    }
+  ]
+}
