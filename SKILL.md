@@ -31,10 +31,16 @@ navigation. It writes `brand-out/brand.json`, `extract-report.json` (every field
   continue with the thin result.
 - Look at `site.png` and compare the colours and fonts to the report. Say what you changed.
 - Fill what it cannot know: `footer.legal` (required), `signature`, `links.call` (the booking link, if any), and `mergeTags`.
-- Many sites use an inline SVG logo, which email apps cannot show. The email then shows the brand name as text. If the user hosts a
-  PNG of the logo, set `logo.dark` (for light backgrounds) or `logo.light` to its https address.
-- Images in the email must be hosted on https. Use images from the user's own site (JPG or PNG) or tell the user where to upload them.
-  Set `assetBase` to the folder they will host them in.
+- Logos: a hosted SVG or WebP logo is turned into a PNG automatically (through the free wsrv.nl image proxy). A logo drawn inline on the
+  page has no address, so the email shows the brand name as text. That is fine; do not ask the user to export one.
+- **Images are automatic. Never ask the user to download, convert or host a picture.** Extraction lists the site's own photos in
+  `brand.images` (ranked, checked to load, WebP already converted). In a brief, set a block's `src` to:
+  - `"@site-image"` for the best unused photo from the site (`"@site-image:2"` for the second), or
+  - `"@stock:<what the photo shows>"` for a free stock photo, for example `"@stock:team meeting in a bright office"`. Use this when the
+    site has no photo that fits the email, or the email is about something the site does not show. Describe the subject, not the mood.
+  The build fills in the address and the alt text, and notes the photo credit. A stock photo is saved next to the brief, so the same
+  brief keeps the same photo. Stock photos come from Pexels or Unsplash if the user has set `PEXELS_API_KEY` or `UNSPLASH_ACCESS_KEY`
+  (free keys, better photos), otherwise from Openverse (no key, public-domain only). Use a full https address only when the user gives one.
 
 ## 3. Design the email, then write the brief
 **Design first.** Decide what shape this email should have before you write a word. Run:
@@ -109,7 +115,7 @@ Tell the user exactly this:
 ## Rules that do not bend
 - No HTML in the brief. No invented statistics, customers, quotes or deadlines. No guessed postal address.
 - Never send, schedule or upload anything. Hand the user the copy buttons and stop.
-- Images are hosted https URLs. Never base64.
+- Images are `@site-image`, `@stock:...` or hosted https URLs. Never base64.
 - If something is missing or uncertain, say so. The extraction report exists so you can.
 
 See `references/email-client-rules.md` for why the builder does what it does.

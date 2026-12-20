@@ -82,6 +82,10 @@ function validateBrand(brand) {
   for (const key of ['bg', 'ink', 'text', 'muted', 'panel', 'border', 'line']) {
     if (!HEX.test((brand.colors || {})[key] || '')) errors.push(`brand.colors.${key} must be a 6-digit hex colour like #FFFFFF.`);
   }
+  if (brand.images !== undefined) {
+    if (!Array.isArray(brand.images)) errors.push('brand.images must be a list of photos.');
+    else brand.images.forEach((img, i) => { if (!img || !HTTPS.test(img.src || '')) errors.push(`brand.images[${i}].src must be an https:// image URL.`); });
+  }
   if (!brand.footer || !isText(brand.footer.legal)) errors.push('brand.footer.legal (company name and postal address) is required: commercial email must carry one.');
   if (brand.footer && brand.footer.image && !HTTPS.test(brand.footer.image) && !brand.assetBase) errors.push('brand.footer.image is relative, so brand.assetBase is required.');
   return errors;

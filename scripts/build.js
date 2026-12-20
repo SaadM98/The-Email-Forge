@@ -20,6 +20,8 @@ const { toPlainText } = require('./plaintext');
 const { renderPreview } = require('./preview');
 const { lintEmail, checkUrls, formatFindings } = require('./lint');
 const history = require('./history');
+const { resolveImages, stockQueries } = require('../components/images');
+const { prefetchStock } = require('./stock');
 
 /** What the email is for, in words, for routing it to a composition. brief.intent when the agent set one. */
 const intentOf = (brief) => brief.intent || [brief.campaign, brief.subject].filter(Boolean).join(' ');
@@ -53,8 +55,11 @@ function staticNotes(brief) {
     : [];
 }
 
-function buildEmail(brand, brief, options = {}) {
-  const problems = [...validateBrand(brand), ...validateBrief(brief, brand)];
+function buildEmail(brand, input, options = {}) {
+  // "@site-image" and "@stock:..." in the brief become real https addresses first. options.stock holds the stock photos already fetched.
+  const imaged = resolveImages(brand, input, options.stock);
+  const brief = imaged.brief;
+  const problems = [...validateBrand(brand), ...imaged.errors, ...validateBrief(brief, brand)];
   if (problems.length > 0) {
     const error = new Error(`Invalid input:\n- ${problems.join('\n- ')}`);
     error.problems = problems;
@@ -88,7 +93,7 @@ function buildEmail(brand, brief, options = {}) {
     look: { name: look.name, base: look.base, themed: look.themed },
     archetype: { name: arch.name, why: arch.why },
   };
-  const findings = [...lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand: look.brand }), ...arch.notes, ...look.notes, ...staticNotes(brief)];
+  const findings = [...lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand: look.brand }), ...arch.notes, ...look.notes, ...imaged.notes, ...staticNotes(brief)];
   return { html, paste: toPaste(html), text: toPlainText(brand, brief), meta, findings };
 }
 
@@ -121,7 +126,8 @@ async function main(args) {
   const archetypeFlag = flag(args, '--archetype');
   if (archetypeFlag) brief.archetype = archetypeFlag;
   const seed = seedFlag || (pinned ? null : freshSeed(brief, history.recentArchetypes(briefPath)));
-  const { html, paste, text, meta, findings } = buildEmail(brand, brief, { seed, ...(lookFlag ? { look: lookFlag } : {}) });
+  const stock = await prefetchStock(brief, { briefPath });
+  const { html, paste, text, meta, findings } = buildEmail(brand, brief, { seed, stock, ...(lookFlag ? { look: lookFlag } : {}) });
   if (!args.includes('--no-history')) history.record(briefPath, { archetype: meta.archetype.name, look: meta.look.name });
   if (args.includes('--check-urls')) findings.push(...await checkUrls(html));
   const bytes = Buffer.byteLength(html);

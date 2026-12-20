@@ -116,6 +116,25 @@ function probe() {
 
   out.images = Array.from(document.querySelectorAll('img')).filter(visible).map((el) => { const r = el.getBoundingClientRect(); return { src: abs(el.currentSrc || el.getAttribute('src')), alt: clip(el.getAttribute('alt'), 80), w: Math.round(r.width), h: Math.round(r.height), y: Math.round(r.top + window.scrollY) }; })
     .filter((i) => i.src && i.w >= 420 && i.y < 1800 && !/^data:/.test(i.src)).slice(0, 5);
+
+  // Every sizeable photo on the page, for the email to reuse: <img> elements and large CSS backgrounds. photos.js ranks them.
+  const photos = [];
+  const where = (el) => ({ inNav: !!el.closest('nav'), inFooter: !!(footer && footer.contains(el)) });
+  Array.from(document.querySelectorAll('img')).forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 200 || r.height < 100 || cs(el).visibility === 'hidden' || cs(el).display === 'none') return;
+    const src = abs(el.currentSrc || el.getAttribute('src'));
+    if (!src || /^data:/.test(src)) return;
+    photos.push(Object.assign({ kind: 'img', src, alt: clip(el.getAttribute('alt'), 120), w: Math.round(r.width), h: Math.round(r.height), naturalW: el.naturalWidth, naturalH: el.naturalHeight, y: Math.round(r.top + window.scrollY) }, where(el)));
+  });
+  Array.from(document.querySelectorAll('section, div, header, main, a, figure')).slice(0, 1800).forEach((el) => {
+    const m = cs(el).backgroundImage.match(/url\(["']?([^"')]+)["']?\)/);
+    if (!m || /^data:/.test(m[1])) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 300 || r.height < 150 || !visible(el)) return;
+    photos.push(Object.assign({ kind: 'bg', src: abs(m[1]), alt: '', w: Math.round(r.width), h: Math.round(r.height), naturalW: 0, naturalH: 0, y: Math.round(r.top + window.scrollY) }, where(el)));
+  });
+  out.photos = photos.filter((p) => p.src).slice(0, 80);
   return out;
 }
 

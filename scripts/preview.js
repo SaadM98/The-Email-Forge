@@ -57,7 +57,7 @@ const STYLE = `
   .chip .more button:hover{background:#e8e5e0}
   #list{display:none;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);width:min(640px,calc(100vw - 32px));max-height:50vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;box-shadow:0 12px 36px rgba(0,0,0,.12);font-size:13px}
   #list.on{display:block}#list div{padding:10px 0;border-top:1px solid var(--line)}#list div:first-child{border-top:0}
-  .tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin-right:8px;color:#fff;background:var(--warn)}.tag.error{background:var(--err)}
+  .tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin-right:8px;color:#fff;background:var(--warn)}.tag.error{background:var(--err)}.tag.info{background:#6b7280}
   #toast{position:fixed;top:72px;left:50%;transform:translate(-50%,-8px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;font-size:14px}
   #toast.on{opacity:1;transform:translate(-50%,0)}
   @media(max-width:700px){.bar{flex-wrap:wrap}.mark{width:100%}.row label{width:70px}}
@@ -76,7 +76,7 @@ const SCRIPT = `
     var list = $('list'), state = $('state'), errors = 0, warns = 0;
     list.innerHTML = '';
     data.findings.forEach(function (f) {
-      f.level === 'error' ? errors++ : warns++;
+      if (f.level === 'error') errors++; else if (f.level === 'warn') warns++;
       var row = document.createElement('div');
       row.innerHTML = '<span class="tag ' + f.level + '">' + f.level.toUpperCase() + '</span>';
       row.appendChild(document.createTextNode(f.message)); list.appendChild(row);

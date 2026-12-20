@@ -10,6 +10,7 @@
 const { toHex, mix, contrast, distance, saturation, ensureContrast } = require('./color');
 const { isDark } = require('../../components/util');
 const { validateBrand } = require('../validate');
+const { pickPhotos, proxied } = require('./photos');
 
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'emoji', 'math', 'fangsong', '-apple-system', 'blinkmacsystemfont', 'inherit', 'initial']);
 const COOKIE_LABEL = /accept|reject|decline|cookie|consent|agree|got it|allow|dismiss|close|preferences/i;
@@ -88,7 +89,7 @@ function pickPrimaryButton(probe) {
     .sort((a, b) => b.score - a.score || a.y - b.y)[0] || null;
 }
 
-function derive(probe) {
+function derive(probe, { proxy = true } = {}) {
   const report = [];
   const todo = [];
   const note = (field, status, value, why) => report.push({ field, status, value: value === undefined ? null : value, note: why || '' });
@@ -170,16 +171,19 @@ function derive(probe) {
   // Logo
   const logo = pickLogo(probe);
   const headerDark = logo ? isDark(toHex(logo.bg) || bg) : isDark(bg);
-  const raster = logo && logo.kind === 'img' && logo.src && /^https:/i.test(logo.src) && !/\.svg(\?|$)/i.test(logo.src) && !/^data:/i.test(logo.src);
-  if (raster) {
+  const hosted = logo && logo.kind === 'img' && logo.src && /^https:/i.test(logo.src) && !/^data:/i.test(logo.src);
+  // An SVG or WebP logo cannot be shown by every email app, so it is turned into a PNG by the free wsrv.nl image proxy.
+  const convert = hosted && /\.(svg|webp|avif)(\?|$)/i.test(logo.src);
+  const logoSrc = hosted ? (convert ? (proxy ? proxied(logo.src, { width: 360, output: 'png' }) : null) : logo.src) : null;
+  if (logoSrc) {
     const width = Math.max(60, Math.min(180, logo.w));
-    brand.logo = headerDark ? { light: logo.src, lightWidth: width } : { dark: logo.src, width };
-    note('logo', /\.(webp|avif)(\?|$)/i.test(logo.src) ? 'needs-review' : 'measured', logo.src, /\.(webp|avif)(\?|$)/i.test(logo.src) ? 'This format does not show in Outlook desktop. Convert it to PNG and host it.' : `logo read from the page header (${headerDark ? 'light version for a dark header' : 'for a light background'})`);
+    brand.logo = headerDark ? { light: logoSrc, lightWidth: width } : { dark: logoSrc, width };
+    note('logo', convert ? 'derived' : 'measured', logoSrc, convert ? 'The logo file is SVG or WebP, which some email apps cannot show, so it is served as a PNG through wsrv.nl, a free image proxy.' : `logo read from the page header (${headerDark ? 'light version for a dark header' : 'for a light background'})`);
   } else {
     const insecure = logo && logo.kind === 'img' && logo.src && !/^https:/i.test(logo.src) && !/\.svg(\?|$)/i.test(logo.src);
-    const why = !logo ? 'No logo found.' : insecure ? 'The logo address is not https, and email apps need https images. Host it on https.' : 'The logo is an inline or SVG image, which most email apps cannot show. Export a PNG and host it on https.';
+    const why = !logo ? 'No logo found.' : insecure ? 'The logo address is not https, and email apps need https images.' : 'The logo is drawn inline on the page, so it has no image address. The email shows the brand name as a text wordmark.';
     note('logo', 'missing', logo ? { kind: logo.kind, src: logo.src } : null, why);
-    todo.push('Optional: host a PNG of the logo and set brand.logo.dark (or .light). Until then the email shows the brand name as a text wordmark. A screenshot of the logo may be in assets/.');
+    todo.push('Optional: set brand.logo.dark (or .light) to a hosted PNG of the logo. Until then the email shows the brand name as a text wordmark.');
   }
 
   // Links and navigation
@@ -218,6 +222,15 @@ function derive(probe) {
   todo.push('Ask for the sender signature (name and title) if the email has a sign-off.');
   brand.assetBase = `${origin}/email-assets`;
   note('assetBase', 'needs-review', brand.assetBase, 'Email images must be hosted on https. Upload the images the email uses to this folder, or change this address to where you host them.');
+
+  // The site's own photos, ready to use in an email with "@site-image" (no download, no hosting step).
+  const photos = pickPhotos(probe, { proxy });
+  if (photos.length) {
+    brand.images = photos;
+    note('images', 'measured', photos.map((p) => p.original).slice(0, 3), `${photos.length} photo${photos.length === 1 ? '' : 's'} found on the site. Use "@site-image" in a brief to place the best unused one.${photos.some((p) => p.src.startsWith('https://wsrv.nl/')) ? ' WebP photos are served as JPEG through wsrv.nl, a free image proxy.' : ''}`);
+  } else {
+    note('images', 'missing', null, 'No usable photos were found on the site. Use "@stock:<what the photo shows>" in a brief to get a free stock photo.');
+  }
 
   const errors = validateBrand(brand);
   const candidates = {

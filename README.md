@@ -223,7 +223,7 @@ Every rule here exists because a real email broke. They are written up, with wha
 
 - **Buttons are drawn on the link, never on a table cell.** Visual editors draw a cell border as a square around a round button.
 - **The hidden preview line is left out of the copy.** Pasted into a visual editor it becomes a blank gap at the top.
-- **Images are hosted https addresses on your own `www` host.** A bare domain often redirects every path to the home page, so the image never loads. Base64 images are stripped by Gmail and Outlook.
+- **Images are automatic.** The skill uses your site's own photos (`@site-image`) or a free stock photo (`@stock:...`); you never download or host anything. Otherwise images are hosted https addresses on your own `www` host. A bare domain often redirects every path to the home page, so the image never loads. Base64 images are stripped by Gmail and Outlook.
 - **JPG and PNG only.** WebP does not show in Outlook desktop.
 - **Under 102 KB.** Gmail cuts longer emails off with "message clipped". These come out at 15 to 20 KB.
 - **Merge tags must match your sender.** A tag it does not know is sent as raw text. The checks flag tags you did not declare.
@@ -279,7 +279,7 @@ test/                    unit, snapshot and real-browser tests
 - [ ] Test in real Gmail, Apple Mail and Outlook, and publish the screenshots
 - [ ] Verify Codex and Grok Build skill loading
 - [ ] An evaluation set: 20 prompts, scored against a plain agent with no skill
-- [ ] Helper to host and check images
+- [x] Images are automatic: the site's own photos, or free stock photos from Pexels, Unsplash or Openverse
 - [ ] MJML as an optional build target
 - [ ] A static, client-only web preview for sharing
 

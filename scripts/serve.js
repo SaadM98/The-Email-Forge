@@ -9,6 +9,8 @@ const http = require('http');
 const path = require('path');
 const { execFile } = require('child_process');
 const { buildEmail, freshSeed } = require('./build');
+const { prefetchStock } = require('./stock');
+const { stockQueries } = require('../components/images');
 const { newSeed } = require('../components/variants');
 const { renderPreview, previewData } = require('./preview');
 
@@ -27,25 +29,43 @@ function createServer({ brandPath, briefPath, seed = null }) {
   let current = null;
   let lastArchetype = null;
 
+  // Rebuilds run one after another, so a stock photo being fetched is never overtaken by a later edit.
+  let queue = Promise.resolve();
   function rebuild() {
-    try {
-      const brand = JSON.parse(fs.readFileSync(brandPath, 'utf8'));
-      const brief = JSON.parse(fs.readFileSync(briefPath, 'utf8'));
-      pinned = Boolean(brief.design && brief.design.seed !== undefined && brief.design.seed !== '');
-      lastGood = { ...buildEmail(brand, brief, { seed: designSeed }), brandName: brand.name };
-      lastArchetype = lastGood.meta.archetype ? lastGood.meta.archetype.name : null;
-      current = { ...lastGood, error: null };
-    } catch (error) {
-      const placeholder = {
-        html: '<p style="font-family:sans-serif;padding:24px">Fix the problem shown above and this will appear.</p>',
-        paste: '', text: '', meta: { subject: '', preheader: '' }, findings: [], brandName: 'The Email Forge',
-      };
-      current = { ...(lastGood || placeholder), error: error.message };
-    }
+    queue = queue.then(() => build());
+    return queue;
+  }
+
+  function show(error) {
+    const placeholder = {
+      html: '<p style="font-family:sans-serif;padding:24px">Fix the problem shown above and this will appear.</p>',
+      paste: '', text: '', meta: { subject: '', preheader: '' }, findings: [], brandName: 'The Email Forge',
+    };
+    current = error ? { ...(lastGood || placeholder), error: error.message } : { ...lastGood, error: null };
     for (const res of clients) res.write('data: update\n\n');
   }
 
-  const server = http.createServer((req, res) => {
+  function finish(brand, brief, stock) {
+    pinned = Boolean(brief.design && brief.design.seed !== undefined && brief.design.seed !== '');
+    lastGood = { ...buildEmail(brand, brief, { seed: designSeed, stock }), brandName: brand.name };
+    lastArchetype = lastGood.meta.archetype ? lastGood.meta.archetype.name : null;
+    show(null);
+  }
+
+  // A brief with no stock photos builds at once (no waiting); one that asks for stock photos fetches them first.
+  function build() {
+    try {
+      const brand = JSON.parse(fs.readFileSync(brandPath, 'utf8'));
+      const brief = JSON.parse(fs.readFileSync(briefPath, 'utf8'));
+      if (stockQueries(brief).length === 0) { finish(brand, brief, {}); return null; }
+      return prefetchStock(brief, { briefPath }).then((stock) => finish(brand, brief, stock)).catch(show);
+    } catch (error) {
+      show(error);
+      return null;
+    }
+  }
+
+  const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/shuffle') {
       // A custom header makes browsers preflight a cross-site request, which this server never answers, so only this page can shuffle.
       if (req.headers['x-forge'] !== '1') { res.writeHead(403).end(); return; }
@@ -55,7 +75,7 @@ function createServer({ brandPath, briefPath, seed = null }) {
       let seedBrief = null;
       try { seedBrief = JSON.parse(fs.readFileSync(briefPath, 'utf8')); } catch { /* an invalid brief still gets a plain new seed */ }
       designSeed = seedBrief ? freshSeed(seedBrief, lastArchetype ? [lastArchetype] : []) : newSeed();
-      rebuild();
+      await rebuild();
       res.writeHead(current && current.error ? 409 : 200).end(JSON.stringify({ seed: designSeed, error: current && current.error }));
       return;
     }
@@ -81,7 +101,7 @@ function createServer({ brandPath, briefPath, seed = null }) {
     res.writeHead(404).end('Not found');
   });
 
-  rebuild();
+  build();
   fs.watchFile(brandPath, { interval: POLL_MS }, rebuild);
   fs.watchFile(briefPath, { interval: POLL_MS }, rebuild);
   server.on('close', () => { fs.unwatchFile(brandPath); fs.unwatchFile(briefPath); });

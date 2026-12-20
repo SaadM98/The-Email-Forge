@@ -90,12 +90,15 @@ test('a dark site gets the light logo and a flag to check dark-mode behaviour', 
   assert.ok(report.some((r) => r.field === 'colors.bg' && r.status === 'needs-review'));
 });
 
-test('SVG and inline logos are not used, because email apps cannot show them', () => {
+test('an inline SVG logo has no address and is left out; a hosted SVG logo is served as a PNG automatically', () => {
   const svg = derive(probeFixture({ logos: [{ kind: 'svg', tag: 0, src: null, alt: 'Acme', w: 120, h: 30, inHeader: true, bg: 'rgb(255, 255, 255)' }] }));
   assert.strictEqual(svg.brand.logo, undefined);
   assert.strictEqual(svg.report.find((r) => r.field === 'logo').status, 'missing');
-  const file = derive(probeFixture({ logos: [{ kind: 'img', tag: 0, src: 'https://acme.example/logo.svg', alt: 'Acme', w: 120, h: 30, inHeader: true, bg: 'rgb(255, 255, 255)' }] }));
-  assert.strictEqual(file.brand.logo, undefined);
+  const logo = { kind: 'img', tag: 0, src: 'https://acme.example/logo.svg', alt: 'Acme', w: 120, h: 30, inHeader: true, bg: 'rgb(255, 255, 255)' };
+  const file = derive(probeFixture({ logos: [logo] }));
+  assert.match(file.brand.logo.dark, /^https:\/\/wsrv\.nl\/\?url=https%3A%2F%2Facme\.example%2Flogo\.svg&w=360&output=png/);
+  assert.strictEqual(file.report.find((r) => r.field === 'logo').status, 'derived');
+  assert.strictEqual(derive(probeFixture({ logos: [logo] }), { proxy: false }).brand.logo, undefined, 'with the proxy off an SVG logo is not used');
 });
 
 test('a Next.js image proxy address is unwrapped to the real file', () => {

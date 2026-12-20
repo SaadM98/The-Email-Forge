@@ -142,7 +142,7 @@ These cover transactional and one-piece emails. Plain-text fields like every oth
 | `table` | `columns` (2 to 4 headings), `rows` (arrays, one cell per column), `total`? (one cell per column), `title`?, `label`? | Amount columns right-align on their own. |
 | `pricing` | `items` (2 or 3): `name`, `price`, `period`?, `body`? (one feature per line), `badge`?, `highlight`?, `primary`?. `title`?, `label`? | One item can be `highlight: true`. |
 | `countdown` | `items` (2 to 4): `value`, `label`. `title`? | A picture of the numbers you write, not a live clock. The build warns about this. |
-| `video` | `src`, `alt`, `url`, `label`?, `duration`? | A thumbnail with a play bar under it. Needs a hosted image. |
+| `video` | `src`, `alt`, `url`, `label`?, `duration`? | A thumbnail with a play bar under it. `src` can be `@site-image` or `@stock:...`. |
 | `code` | `value`, `label`?, `note`? | Sign-in codes, confirmation numbers, discount codes. |
 | `callout` | `title`, `body`, `tone`? (`info`, `warning`, `success`), `primary`? | Outages, policy changes, security notes. |
 | `fineprint` | `body` | Small centred disclaimer. |
@@ -150,6 +150,19 @@ These cover transactional and one-piece emails. Plain-text fields like every oth
 | `social` | `items` (2 to 6): `label`, `url` | Text pills, no icons (icons would need hosted images). |
 
 `quote` also takes `rating` (1 to 5) for a row of stars above it. A QR code needs a hosted image: add it as an `image` block.
+
+## Images: `@site-image` and `@stock:...`
+
+Any block that takes a picture (`image`, `media`, `video`, and each `posts` item's `image`) accepts these instead of an address:
+
+| `src` | What you get |
+| --- | --- |
+| `"@site-image"` | The best unused photo from the site (found during extraction, checked to load, WebP converted to JPEG). |
+| `"@site-image:2"` | The second photo in `brand.images`. |
+| `"@stock:team meeting in a bright office"` | A free stock photo of that subject. Pexels or Unsplash if `PEXELS_API_KEY` or `UNSPLASH_ACCESS_KEY` is set, otherwise Openverse (public domain, no key). |
+
+`alt` is filled in from the photo if you leave it out. The choice of stock photo is saved in `.email-forge-images.json` next to the brief, so rebuilds keep it. Delete that file to draw a new one.
+Site photos that are WebP are served as JPEG through wsrv.nl, a free image proxy; run extraction with `--no-image-proxy` to never use it (WebP photos and SVG logos are then skipped).
 
 ## Choosing blocks
 

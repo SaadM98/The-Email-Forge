@@ -26,7 +26,7 @@ The full workflow is in [SKILL.md](SKILL.md). Follow it. In short:
 - Never write HTML. Write `brief.json`. The builder is the only thing that produces markup, because it carries the email-client fixes.
 - Never invent facts: statistics, customers, quotes, prices, dates, or a postal address. Ask.
 - Never guess `footer.legal`. It must be the sender's real company name and postal address.
-- Images must be hosted on https. Do not embed images as base64.
+- Images are automatic: use `@site-image` (the site's own photos) or `@stock:<what it shows>` (a free stock photo) as a block's `src`. Never ask the user to host or convert a picture, and never embed base64.
 - Tell the user honestly what was measured from the site and what was derived or left blank. The report says which.
 
 ## Commands

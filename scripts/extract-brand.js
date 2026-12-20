@@ -12,6 +12,7 @@ const { createRequire } = require('module');
 const { execFileSync } = require('child_process');
 const { probe } = require('./extract/probe');
 const { derive } = require('./extract/derive');
+const { verifyPhotos } = require('./extract/photos');
 
 const NAV_TIMEOUT_MS = 25000;
 const SETTLE_MS = 2500;
@@ -66,6 +67,12 @@ async function extractWithBrowser(url, outDir, found) {
     await page.goto(url, { waitUntil, timeout: NAV_TIMEOUT_MS });
     await sleep(SETTLE_MS);
     await page.evaluate(() => (document.fonts ? document.fonts.ready : null));
+    // Scroll down once so images that load lazily are on the page when it is measured.
+    await page.evaluate(async () => {
+      for (let y = 0; y < Math.min(document.body.scrollHeight, 9000); y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
+      window.scrollTo(0, 0);
+    });
+    await sleep(500);
     const measured = await page.evaluate(probe);
     measured.url = page.url();
     fs.mkdirSync(path.join(outDir, 'assets'), { recursive: true });
@@ -106,6 +113,7 @@ function staticProbe(html, url) {
     themeColor: tag('theme-color', 'name'),
     ogImage: abs(tag('og:image', 'property') || ''),
     bodyBg: '#FFFFFF', pageBg: '#FFFFFF',
+    photos: (html.match(/<img\b[^>]*>/gi) || []).slice(0, 40).map((t, i) => ({ kind: 'img', src: abs(meta(t, /\bsrc=["']([^"']+)["']/i) || ''), alt: meta(t, /\balt=["']([^"']*)["']/i) || '', w: 600, h: 400, naturalW: 0, naturalH: 0, y: 900 + i * 400, inNav: false, inFooter: false })).filter((p) => p.src),
     heading: null, body: null, textColors: [], buttons: [], cards: [], borders: [], loadedFonts: [],
     googleFontLinks: (html.match(/https:\/\/fonts\.googleapis\.com\/css[^"']+/gi) || []).map((l) => l.replace(/&amp;/g, '&')),
     logos, nav: [], footerText: '', footerLinks: [], images: [], headerBg: '#FFFFFF', footerBg: null,
@@ -133,7 +141,22 @@ async function verifyGoogleCss(result, fetchFn = fetch) {
   return result;
 }
 
-async function extractBrand(url, { outDir, noBrowser = false } = {}) {
+/** Keeps only the site photos that really load as an image, and says so for any that were dropped. */
+async function verifyImages(result, fetchFn = fetch) {
+  const photos = result.brand.images;
+  if (!photos || photos.length === 0) return result;
+  const { photos: kept, dropped } = await verifyPhotos(photos.map((p) => ({ ...p, tries: p.tries || [p.src] })), fetchFn);
+  const row = result.report.find((r) => r.field === 'images');
+  if (kept.length) result.brand.images = kept; else delete result.brand.images;
+  if (row) {
+    row.value = kept.map((p) => p.original).slice(0, 3);
+    if (kept.length === 0) { row.status = 'missing'; row.note = 'The site has photos, but none could be loaded by an email app (hotlinking blocked or an unusable format). Use "@stock:<what the photo shows>" in a brief instead.'; }
+    else if (dropped.length) row.note += ` ${dropped.length} more could not be loaded and were skipped.`;
+  }
+  return result;
+}
+
+async function extractBrand(url, { outDir, noBrowser = false, imageProxy = true } = {}) {
   if (!/^https?:\/\//i.test(url)) throw new Error('Give the full site address, starting with https://');
   fs.mkdirSync(outDir, { recursive: true });
   const found = noBrowser ? null : findBrowserLib();
@@ -144,12 +167,13 @@ async function extractBrand(url, { outDir, noBrowser = false } = {}) {
     catch (error) { process.stderr.write(`Browser extraction failed (${error.message.split('\n')[0]}). Falling back to page source.\n`); }
   }
   if (!raw) { mode = 'static'; raw = await extractStatic(url); }
-  const result = derive(raw.measured);
+  const result = derive(raw.measured, { proxy: imageProxy });
   if (mode === 'static') {
     result.report.unshift({ field: 'mode', status: 'needs-review', value: 'static', note: 'No browser was available, so colours, fonts and shapes are defaults. Install playwright or puppeteer and run again for a real measurement.' });
   }
   Object.entries(raw.shots).forEach(([tag, file]) => result.report.push({ field: `logo.screenshot.${tag}`, status: 'needs-review', value: file, note: 'Screenshot of a logo the email cannot use directly. Host a PNG version and put its https address in brand.logo.' }));
   await verifyGoogleCss(result);
+  await verifyImages(result);
   fs.writeFileSync(path.join(outDir, 'brand.json'), `${JSON.stringify(result.brand, null, 2)}\n`);
   fs.writeFileSync(path.join(outDir, 'extract-report.json'), `${JSON.stringify({ url, mode, ready: result.ready, errors: result.errors, todo: result.todo, report: result.report, candidates: result.candidates }, null, 2)}\n`);
   return { ...result, mode };
@@ -169,17 +193,17 @@ function summary(result, outDir) {
   return lines.join('\n');
 }
 
-module.exports = { extractBrand, staticProbe, verifyGoogleCss, findBrowserLib, summary };
+module.exports = { extractBrand, staticProbe, verifyGoogleCss, verifyImages, findBrowserLib, summary };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
   const url = args.find((a) => /^https?:\/\//i.test(a));
   const outDir = path.resolve(flag(args, '--out', 'brand-out'));
   if (!url) {
-    process.stderr.write('Usage: node scripts/extract-brand.js https://example.com [--out brand-out] [--no-browser]\n');
+    process.stderr.write('Usage: node scripts/extract-brand.js https://example.com [--out brand-out] [--no-browser] [--no-image-proxy]\n');
     process.exit(2);
   }
-  extractBrand(url, { outDir, noBrowser: args.includes('--no-browser') })
+  extractBrand(url, { outDir, noBrowser: args.includes('--no-browser'), imageProxy: !args.includes('--no-image-proxy') })
     .then((result) => process.stdout.write(`${summary(result, outDir)}\n`))
     .catch((error) => { process.stderr.write(`Could not read ${url}: ${error.message}\n`); process.exit(1); });
 }

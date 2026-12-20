@@ -6,3 +6,4 @@ out/
 *.log
 .claude/
 .email-forge-history.json
+.email-forge-images.json
