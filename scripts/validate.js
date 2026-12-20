@@ -155,7 +155,7 @@ function checkBlock(brand, block, index, errors) {
   if (block.type === 'media' && block.side !== undefined && !['left', 'right'].includes(block.side)) errors.push(`${where} (media).side must be "left" or "right".`);
   if (block.type === 'banner') checkButton(`${where}.primary`, block.primary, errors);
   if (block.type === 'pair' && Array.isArray(block.items) && block.items.length !== 2) errors.push(`${where} (pair) needs exactly 2 items.`);
-  if (['image', 'media'].includes(block.type) && isText(block.src) && !HTTPS.test(block.src) && !brand.assetBase) errors.push(`${where}.src is relative, so brand.assetBase is required.`);
+  if (['image', 'media', 'hero'].includes(block.type) && isText(block.src) && !HTTPS.test(block.src) && !brand.assetBase) errors.push(`${where}.src is relative, so brand.assetBase is required.`);
   if (['image', 'media'].includes(block.type) && block.url) checkLink(`${where}.url`, block.url, errors);
   if (block.type === 'spotlight') checkLink(`${where}.url`, block.url, errors);
   checkNotice(brand, block, where, errors);

@@ -44,8 +44,8 @@ function design(args) {
   const avoid = briefPath ? history.recentArchetypes(briefPath) : [];
   const seed = flag(args, '--seed') || newSeed();
   const text = [intent, brief && brief.intent].filter(Boolean).join(' ');
-  const routed = routeIntent({ intent: text, blocks, random: seeded(`${seed}:archetype`), avoid });
-  const chosen = resolveArchetype({ intent: text, blocks, seed, avoid });
+  const routed = routeIntent({ intent: text, blocks, random: seeded(`${seed}:archetype`), avoid, anyBlocks: !brief });
+  const chosen = resolveArchetype({ intent: text, blocks, seed, avoid, anyBlocks: !brief });
   const def = ARCHETYPES[chosen.name];
   const category = CATEGORIES.find((c) => c.id === routed.category);
   const theme = detectTheme(text);
@@ -61,6 +61,24 @@ function design(args) {
     brand: brandPath ? describeBrand(JSON.parse(fs.readFileSync(path.resolve(brandPath), 'utf8'))) : [],
   };
 }
+
+// Which compositions read better with a photo, and where it goes. The rest are text-led and stay that way.
+const IMAGERY = {
+  announcement: 'Give the hero a photo: "src": "@site-image" (or "@stock:<what it shows>") on the hero block. A media block lower down can carry a second one.',
+  editorial: 'Give the hero a photo ("src": "@site-image") and use one media block for a second, so the page is not all text.',
+  showcase: 'Give the hero a photo ("src": "@site-image") and put a photo on each feature (media blocks, "@site-image:2", "@stock:...").',
+  split: 'Use one photo beside or under the lead ("src": "@site-image" on the hero), then keep the rest type.',
+  invitation: 'A single photo under the headline ("@site-image" or "@stock:<the venue or the theme>") makes an invitation feel real.',
+  poster: 'Photo optional. If the site has a strong one, set it on the hero; otherwise let the type carry it.',
+  sequence: 'One photo on the hero is enough. The steps do the rest.',
+  statlead: 'No photo: the numbers are the visual.',
+  letter: 'No photo. A letter is words.',
+  note: 'No photo. A note is words.',
+  notice: 'No photo. A receipt, code or confirmation is read, not looked at.',
+  component: 'No photo unless the component is a product shot.',
+  digest: 'A small photo on one or two items (media blocks) at most.',
+  postcard: 'The photo is the email. Use "image" or "media" first.',
+};
 
 function format(d) {
   const lines = [
@@ -78,6 +96,7 @@ function format(d) {
     ...d.sections.recipe.map((r) => `  - ${r}`),
     `  Reach for: ${d.sections.use}`,
     `  Leave out: ${d.sections.avoid}`,
+    `  Photos: ${IMAGERY[d.archetype.name] || 'Use one photo on the hero if it helps; skip it if the email is mostly words.'}`,
     ...(d.brand.length ? ['', 'From the site:', ...d.brand.map((b) => `  - ${b}`)] : []),
     '',
     `Next: add "intent" and "archetype": "${d.archetype.name}" to brief.json, write the sections above, then build with --seed ${d.seed}.`,

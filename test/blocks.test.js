@@ -95,3 +95,22 @@ test('the Pine Tea example (no logo, own fonts and colours) builds and passes ev
   assert.ok(html.includes('Pine Tea Co.'), 'with no logo the header shows the brand name as a wordmark');
   assert.ok(!/<img[^>]+logo/i.test(html), 'no logo image is rendered');
 });
+
+test('a hero can carry a photo that leads the email, above the headline', () => {
+  const brief = { subject: 'A photo hero', preheader: 'Pre', campaign: 'photo-hero', reason: 'you signed up', blocks: [
+    { type: 'hero', eyebrow: 'New', title: 'Hello', sub: 'World.', primary: { label: 'Go', url: '@call' }, src: 'https://www.example.com/hero.jpg', alt: 'The office' },
+    { type: 'closing', title: 'Bye', sub: 'Thanks.', primary: { label: 'Go', url: '@call' } },
+  ] };
+  const html = buildEmail(brand, brief, { history: false }).html;
+  assert.match(html, /<img class="fluid" src="https:\/\/www\.example\.com\/hero\.jpg"[^>]*alt="The office"/);
+  assert.ok(html.indexOf('hero.jpg') < html.indexOf('>Hello<'), 'the photo comes before the headline');
+});
+
+test('the design brief says where a photo belongs, and that a note stays text-only', () => {
+  const { design, format } = require('../scripts/design');
+  for (const seed of ['p1', 'p2', 'p3', 'p4']) assert.match(format(design(['launch a new smoked oolong tea', '--seed', seed])), /\n  Photos: \S/, 'every design brief has a Photos line');
+  const outputs = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'].map((seed) => format(design(['a personal thank-you note to my best customers', '--seed', seed])));
+  const notes = outputs.filter((o) => /^Composition: Note \(note\)/m.test(o));
+  assert.ok(notes.length >= 2, 'a thank-you note reaches the note composition even before any blocks are written');
+  for (const o of notes) assert.match(o, /Photos: No photo/, 'a note stays text-only');
+});

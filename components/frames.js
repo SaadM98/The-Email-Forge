@@ -44,7 +44,8 @@ function masthead(theme, _resolve, brief) {
   // No masthead at all: the email opens straight on its first block and the brand shows in the footer. Returns '' so the builder adds no header row.
   if (A.masthead === 'none') return '';
   if (A.masthead === 'plain') {
-    return `<tr><td class="px" style="padding:36px 24px 0 24px;"><p style="margin:0;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;letter-spacing:0.3px;color:${C.ink};">${homeLink(theme, `<span style="color:${C.ink};">${esc(brand.name)}</span>`)}</p></td></tr>`;
+    // The brand's own logo when it has one that suits this background; otherwise its name set in the look's heading type, not a tiny label.
+    return `<tr><td class="px" style="padding:36px 24px 0 24px;">${homeLink(theme, brandMark(theme, { onDark: isDark(C.bg), size: 22 }))}</td></tr>`;
   }
   if (A.masthead === 'letterhead') {
     const issue = brief && brief.issue

@@ -10,7 +10,7 @@ const OPTIONS = {
   header: ['split', 'center'],
   hero: ['center', 'left', 'panel', 'block'],
   eyebrow: ['pill', 'text'],
-  stats: ['panel', 'rule', 'tiles'],
+  stats: ['panel', 'rule', 'tiles', 'strip'],
   steps: ['circles', 'numerals', 'rule'],
   cards: ['filled', 'plain'],
   offer: ['ink', 'panel', 'outline'],

@@ -53,6 +53,7 @@ digest, a number-led report, ...), the look to set, the sections to reach for an
 should have neither: a thank-you is a few paragraphs of text, a lookbook is an image and a button, a sale is one big sentence.
 Only the footer (legal address, reason line, unsubscribe link) is always there, and it can be one quiet line. Put `"intent"` in
 the brief (what the email is for, in plain words) so the build routes to the same composition you designed.
+The design brief also has a **Photos** line: where a photo belongs for that composition (usually `"src": "@site-image"` on the hero), or that the email should stay text-only. Follow it. An email with no photo at all looks plain next to a designed one, so when the line says to use one, use one.
 
 Then read `references/writing-guide.md`, pick sections from `references/blocks.md`, and create `brief.json`:
 

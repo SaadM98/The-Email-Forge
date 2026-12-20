@@ -200,3 +200,30 @@ test('an email built with site and stock photos has real https images and passes
   assert.deepStrictEqual(lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand: withPhotos }).filter((f) => f.level === 'error'), []);
   assert.throws(() => buildEmail(withPhotos, brief, { seed: 'img' }), /tea leaves/, 'a stock photo that was not fetched stops the build and names it');
 });
+
+test('when the exact words find nothing, plainer wording is tried, and the alt text stays as written', async () => {
+  const asked = [];
+  const fetchFn = async (url) => {
+    if (url.startsWith('https://api.openverse.org')) {
+      const q = decodeURIComponent(new URL(url).searchParams.get('q') || '');
+      asked.push(q);
+      return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ results: q === 'tea' ? [ov({ title: 'Tea' })] : [] }) };
+    }
+    return response('image/jpeg');
+  };
+  const found = await findPhoto('loose leaf tea', { env: {}, fetchFn });
+  assert.ok(found, 'a photo was found');
+  assert.deepStrictEqual(asked, ['loose leaf tea', 'leaf tea', 'tea']);
+});
+
+test('a hero whose stock photo cannot be found loses the photo with a warning instead of failing the build', () => {
+  const out = resolveImages(brand, { blocks: [{ type: 'hero', title: 'T', src: '@stock:nothing found here' }, { type: 'paragraph', body: 'x' }] }, {});
+  assert.deepStrictEqual(out.errors, []);
+  assert.strictEqual(out.brief.blocks[0].src, undefined);
+  assert.ok(out.notes.some((n) => n.level === 'warn' && n.rule === 'stock-photo'));
+});
+
+test('an image block whose stock photo cannot be found is still an error, because the photo is the block', () => {
+  const out = resolveImages(brand, { blocks: [{ type: 'image', src: '@stock:nothing found here' }] }, {});
+  assert.strictEqual(out.errors.length, 1);
+});

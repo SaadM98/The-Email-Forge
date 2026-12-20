@@ -113,6 +113,17 @@ BLOCKS.image = (theme, resolve, b) => {
 </td></tr>`;
 };
 
+// A hero can carry a photo (src, alt). It leads the email, above the headline, at column width; with a colour block or band as the hero it follows the block.
+const heroText = BLOCKS.hero;
+BLOCKS.hero = (theme, resolve, b) => {
+  const row = heroText(theme, resolve, b);
+  if (!b.src) return row;
+  // A photo leads the email. Under a flush colour band it would sit above the band's text, so there it follows the band instead.
+  const onBand = row.startsWith('<!--BLEED:') || /^<tr><td class="hero"/.test(row);
+  const photo = BLOCKS.image(theme, resolve, { src: b.src, alt: b.alt || b.title, top: onBand ? 28 : 20 });
+  return onBand ? `${row}${photo}` : `${photo}${row}`;
+};
+
 /** A titled group of stacked text cards. */
 BLOCKS.cards = (theme, _resolve, b) =>
   P.section(head(theme, b) + P.gap(28) + b.items.map((i) => P.card(theme, i)).join(''), b.top);
@@ -207,6 +218,16 @@ BLOCKS.stats = (theme, _resolve, b) => {
     // Each tile is a cell with its own background, so every tile in the row is as tall as the tallest.
     const cells = b.items.map((item) => `<td class="tile" width="${tileWidth}%" align="center" valign="top" bgcolor="${C.panel}" style="background-color:${C.panel};border-radius:${R.card}px;padding:26px 12px 28px 12px;text-align:center;">${figure(item)}</td>`).join(P.tileGap(gapPct));
     return P.section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>`, top);
+  }
+  if (D.stats === 'strip') {
+    // A dark band of facts: big figure, small uppercase label, thin dividers. Reads like the spec line of a listing or a product sheet.
+    const bg = C.ink, fg = P.onColor(bg), div = mixHex(bg, fg, 0.22), soft = mixHex(bg, fg, 0.62);
+    const last = b.items.length - 1;
+    const cells = b.items.map((item, i) => `<td class="tile" width="${width}%" align="center" valign="top" bgcolor="${bg}" style="background-color:${bg};${i === 0 ? '' : `border-left:1px solid ${div};`}padding:24px 8px 24px 8px;text-align:center;">
+    <p style="margin:0;font-family:${SERIF};font-size:30px;line-height:34px;${P.hx(theme, 30, '-0.5')}color:${fg};">${esc(item.value)}</p>
+    <p style="margin:6px 0 0 0;font-family:${SANS};font-size:11px;line-height:16px;letter-spacing:1.4px;text-transform:uppercase;color:${soft};">${esc(item.label)}</p>
+  </td>`).join('');
+    return P.section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${bg}" style="background-color:${bg};border-radius:${R.card}px;"><tr>${cells}</tr></table>`, top) + `<tr><td style="height:24px;line-height:24px;font-size:1px;">&nbsp;</td></tr>`;
   }
   const cells = b.items.map((item) => `<td class="stack" width="${width}%" valign="top" align="center" style="padding:6px 4px;">
     ${figure(item)}

@@ -25,6 +25,7 @@ A button is `{ "label": "Book a call", "url": "@call" }`.
 ### `hero` (optional)
 `eyebrow` (small pill), `title`, `sub`, `primary` (required button), `secondary` (optional button), `note` (small line under the buttons).
 Keep the title under 10 words. One primary button.
+Optional photo: `src` (`"@site-image"`, `"@stock:<what it shows>"` or a hosted https image) and `alt`. It leads the email, above the headline, at column width (with a colour block or band as the hero, it follows the block). Use it when the design brief's "Photos" line says so; a note, receipt or letter stays text-only.
 
 ### `image`
 `src`, `alt` (required), `url` (optional link). Full width, rounded.

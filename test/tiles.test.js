@@ -49,3 +49,12 @@ test('a block hero never takes the colour of the canvas around its card', () => 
   const hero = html.match(/<td class="px hero"[^>]*bgcolor="(#[0-9A-Fa-f]{6})"/)[1].toLowerCase();
   assert.notStrictEqual(hero, canvas, 'the hero band is a different shade from the canvas');
 });
+
+test('the facts strip is a dark band of equal cells with thin dividers, followed by a spacer row', () => {
+  const brief = { ...read('looks/launch.brief.json'), design: { seed: 'strip1', stats: 'strip' } };
+  const html = buildEmail(brand, brief, { history: false }).html;
+  const cells = html.match(/<td class="tile"[^>]*border-left:1px solid/g) || [];
+  assert.strictEqual(cells.length, 2, 'dividers sit between the three figures, not before the first');
+  assert.match(html, /font-size:11px;line-height:16px;letter-spacing:1\.4px;text-transform:uppercase/, 'labels are small uppercase text');
+  assert.match(html, /<\/table><\/td><\/tr>\s*<tr><td style="height:24px;line-height:24px;font-size:1px;">&nbsp;<\/td><\/tr>/, 'a real spacer row follows the strip');
+});

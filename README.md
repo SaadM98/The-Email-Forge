@@ -121,7 +121,7 @@ The agent asks for your postal address and the link the button should go to, bui
 ```bash
 git clone https://github.com/SaadM98/The-Email-Forge && cd The-Email-Forge
 npm run dev          # opens the live preview for the Pine Tea example. No install needed.
-npm test             # 117 tests
+npm test             # 123 tests
 ```
 
 ## The preview page
@@ -225,7 +225,7 @@ Every rule here exists because a real email broke. They are written up, with wha
 
 - **Buttons are drawn on the link, never on a table cell.** Visual editors draw a cell border as a square around a round button.
 - **The hidden preview line is left out of the copy.** Pasted into a visual editor it becomes a blank gap at the top.
-- **Images are automatic.** The skill uses your site's own photos (`@site-image`) or a free stock photo (`@stock:...`); you never download or host anything. Otherwise images are hosted https addresses on your own `www` host. A bare domain often redirects every path to the home page, so the image never loads. Base64 images are stripped by Gmail and Outlook.
+- **Images are automatic.** The skill uses your site's own photos (`@site-image`) or a free stock photo (`@stock:...`); you never download or host anything. Otherwise images are hosted https addresses on your own `www` host. A bare domain often redirects every path to the home page, so the image never loads. Base64 images are stripped by Gmail and Outlook. A hero can lead with a photo (`"src": "@site-image"` on the hero block), and the design brief says for each composition whether a photo belongs or the email should stay text. If the free stock library has nothing for your words, the skill tries plainer ones, and a hero simply goes without (with a warning) instead of failing the build.
 - **JPG and PNG only.** WebP does not show in Outlook desktop.
 - **Under 102 KB.** Gmail cuts longer emails off with "message clipped". These come out at 15 to 20 KB.
 - **Merge tags must match your sender.** A tag it does not know is sent as raw text. The checks flag tags you did not declare.
@@ -235,7 +235,7 @@ Every rule here exists because a real email broke. They are written up, with wha
 
 | | |
 | --- | --- |
-| Builds, checks, the 36 blocks, the compositions, the layout designs and the looks | 117 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
+| Builds, checks, the 36 blocks, the compositions, the layout designs and the looks | 123 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
 | Brand extraction | A real-browser test against a local page, plus the 10-site run above |
 | Copy email | Clipboard contents captured and inspected in Chrome: rendered rich text, edits included, no preview line, no comments |
 | Layout | Rendered in Chrome at desktop and phone widths |
@@ -282,6 +282,7 @@ test/                    unit, snapshot and real-browser tests
 - [ ] Verify Codex and Grok Build skill loading
 - [ ] An evaluation set: 20 prompts, scored against a plain agent with no skill
 - [x] Images are automatic: the site's own photos, or free stock photos from Pexels, Unsplash or Openverse
+- [x] Photo-first heroes, a dark facts strip for stats, and a design brief that says where photos belong
 - [ ] MJML as an optional build target
 - [ ] A static, client-only web preview for sharing
 

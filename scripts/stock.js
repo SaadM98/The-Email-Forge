@@ -69,7 +69,27 @@ async function fromOpenverse(query, fetchFn) {
  * One photo for a query, or null. Uses the first source that has a key, then Openverse.
  * env and fetchFn are injectable so tests need no network and no keys.
  */
-async function findPhoto(query, { env = process.env, fetchFn = fetch } = {}) {
+const FILLER = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'with', 'and', 'for', 'to', 'at']);
+
+/** The query, then simpler wordings of it ("loose leaf tea" tries "leaf tea", then "tea"), because free libraries match plain words best. */
+function wordings(query) {
+  const words = String(query).toLowerCase().split(/\s+/).filter((w) => w && !FILLER.has(w));
+  const out = [String(query).trim()];
+  for (let i = 1; i < words.length && out.length < 3; i += 1) out.push(words.slice(i).join(' '));
+  return [...new Set(out.filter(Boolean))];
+}
+
+/** The first photo any source has for the query, trying simpler wordings when the exact one finds nothing. */
+async function findPhoto(query, options = {}) {
+  for (const wording of wordings(query)) {
+    const photo = await findExact(wording, options);
+    // The alt text stays what the writer asked for, even when a plainer wording found the photo.
+    if (photo) return photo.alt === wording ? { ...photo, alt: String(query).trim() } : photo;
+  }
+  return null;
+}
+
+async function findExact(query, { env = process.env, fetchFn = fetch } = {}) {
   const sources = [];
   if (env.PEXELS_API_KEY) sources.push(() => fromPexels(query, env.PEXELS_API_KEY, fetchFn));
   if (env.UNSPLASH_ACCESS_KEY) sources.push(() => fromUnsplash(query, env.UNSPLASH_ACCESS_KEY, fetchFn));

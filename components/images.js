@@ -8,7 +8,7 @@
 
 const SITE = /^@site-image(?::(\d+))?$/i;
 const STOCK = /^@stock:\s*(.+)$/i;
-const WITH_SRC = ['image', 'media', 'video'];
+const WITH_SRC = ['hero', 'image', 'media', 'video'];
 
 /** Every place a brief can name an image: a block's src, or a posts item's image. */
 function slots(brief) {
@@ -44,6 +44,7 @@ function resolveImages(brand, brief, stock = {}) {
   const errors = [];
   const alts = new Map();
   const chosen = new Map();
+  const dropped = new Set();
 
   for (const slot of found) {
     const where = slot.ii === undefined ? `blocks[${slot.bi}].${slot.field}` : `blocks[${slot.bi}].items[${slot.ii}].${slot.field}`;
@@ -60,7 +61,16 @@ function resolveImages(brand, brief, stock = {}) {
       if (photo.src.startsWith('https://wsrv.nl/')) notes.push({ level: 'info', rule: 'image-proxy', message: 'A site photo is a WebP file, so it is shown as a JPEG through wsrv.nl, a free image proxy. To avoid the proxy, put a JPG of it on your site.' });
     } else if (stockMatch) {
       const photo = stock[stockKey(stockMatch[1])];
-      if (!photo) { errors.push(`${where}: no stock photo was fetched for "${stockMatch[1].trim()}". Build with scripts/build.js or scripts/serve.js (they fetch stock photos), and check the network.`); continue; }
+      if (!photo) {
+        // A hero's photo is a bonus, so without one the email still builds, text-led. Any other block is the photo itself, so that is an error.
+        if ((brief.blocks[slot.bi] || {}).type === 'hero') {
+          dropped.add(key);
+          notes.push({ level: 'warn', rule: 'stock-photo', message: `${where}: no free stock photo was found for "${stockMatch[1].trim()}", so the hero has no photo. Try plainer words ("tea", not "loose leaf tea on a table"), or use "@site-image".` });
+          continue;
+        }
+        errors.push(`${where}: no stock photo was fetched for "${stockMatch[1].trim()}". Build with scripts/build.js or scripts/serve.js (they fetch stock photos), and check the network. Plainer words ("tea", not "loose leaf tea on a table") find more.`);
+        continue;
+      }
       chosen.set(key, photo.src);
       alts.set(key, photo.alt || stockMatch[1].trim());
       if (photo.credit) notes.push({ level: 'info', rule: 'stock-photo', message: `${photo.credit}${photo.license ? ` (${photo.license})` : ''}. Free to use; credit is optional unless the licence says otherwise.` });
@@ -70,6 +80,10 @@ function resolveImages(brand, brief, stock = {}) {
 
   const blocks = (brief.blocks || []).map((block, bi) => {
     const at = (ii) => `${bi}:${ii === undefined ? '' : ii}`;
+    if (block && block.type === 'hero' && dropped.has(at())) {
+      const { src, alt, ...rest } = block;
+      return rest;
+    }
     if (block && WITH_SRC.includes(block.type) && chosen.has(at())) {
       return { ...block, src: chosen.get(at()), alt: block.alt || alts.get(at()) || `${brand.name} photo` };
     }

@@ -242,10 +242,11 @@ function bestCategory(text) {
 }
 
 /** Chooses the archetype for a request. Pure: same inputs, same answer. */
-function routeIntent({ intent = '', blocks, random, avoid = [] }) {
+function routeIntent({ intent = '', blocks, random, avoid = [], anyBlocks = false }) {
   const text = String(intent).toLowerCase();
   const category = bestCategory(text);
-  const fits = (names) => names.filter((n) => ARCHETYPES[n].eligible(blocks));
+  // With no blocks written yet (the design step runs first), every composition is possible: the request alone decides.
+  const fits = (names) => (anyBlocks ? names : names.filter((n) => ARCHETYPES[n].eligible(blocks)));
   let pool = fits(category ? category.pool : GENERAL_POOL);
   // Fewer than two fits means little to choose from, so general compositions join in. A category marked keep is specific enough to stand alone.
   if (pool.length < 2 && !(category && category.keep && pool.length === 1)) pool = [...new Set([...pool, ...fits(GENERAL_POOL)])];
@@ -285,12 +286,12 @@ function describeNeeds(name) {
  *   avoid      archetype names to steer away from (the last few emails made in this project)
  * Returns { frame, design, moods, blocks, name, why, notes }.
  */
-function resolveArchetype({ archetype, intent = '', blocks, seed = null, avoid = [] }) {
+function resolveArchetype({ archetype, intent = '', blocks, seed = null, avoid = [], anyBlocks = false }) {
   const classic = { frame: { ...CLASSIC_FRAME }, design: {}, moods: null, blocks, name: 'classic', why: 'classic composition', notes: [] };
   if (archetype === 'classic') return classic;
   if (!archetype && (seed === null || seed === undefined || String(seed) === 'classic')) return classic;
   const random = seeded(`${seed === null || seed === undefined ? 'forge' : seed}:archetype`);
-  const routed = archetype ? { name: archetype, category: 'pinned', pool: [archetype] } : routeIntent({ intent, blocks, random, avoid });
+  const routed = archetype ? { name: archetype, category: 'pinned', pool: [archetype] } : routeIntent({ intent, blocks, random, avoid, anyBlocks });
   const { frame, design } = realise(routed.name, random);
   const def = ARCHETYPES[routed.name];
   const fits = def.eligible(blocks);
