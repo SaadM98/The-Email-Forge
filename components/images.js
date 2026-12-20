@@ -18,6 +18,9 @@ function slots(brief) {
     if (block && block.type === 'posts' && Array.isArray(block.items)) {
       block.items.forEach((item, ii) => { if (item && typeof item.image === 'string') out.push({ bi, ii, field: 'image', value: item.image }); });
     }
+    if (block && block.type === 'gallery' && Array.isArray(block.items)) {
+      block.items.forEach((item, ii) => { if (item && typeof item.src === 'string') out.push({ bi, ii, field: 'src', value: item.src }); });
+    }
   });
   return out;
 }
@@ -90,6 +93,9 @@ function resolveImages(brand, brief, stock = {}) {
     if (block && block.type === 'posts' && Array.isArray(block.items)) {
       return { ...block, items: block.items.map((item, ii) => (chosen.has(at(ii)) ? { ...item, image: chosen.get(at(ii)) } : item)) };
     }
+    if (block && block.type === 'gallery' && Array.isArray(block.items)) {
+      return { ...block, items: block.items.map((item, ii) => (chosen.has(at(ii)) ? { ...item, src: chosen.get(at(ii)), alt: item.alt || alts.get(at(ii)) || item.title } : item)) };
+    }
     return block;
   });
   return { brief: { ...brief, blocks }, notes, errors };
@@ -109,7 +115,8 @@ function autoHeroPhoto(brand, brief, composition) {
   const hero = blocks.find((b) => b && b.type === 'hero');
   if (!hero || hero.src) return null;
   const hasPhoto = blocks.some((b) => b && ['image', 'media', 'video'].includes(b.type) && b.src)
-    || blocks.some((b) => b && b.type === 'posts' && (b.items || []).some((i) => i && i.image));
+    || blocks.some((b) => b && b.type === 'posts' && (b.items || []).some((i) => i && i.image))
+    || blocks.some((b) => b && b.type === 'gallery' && (b.items || []).some((i) => i && i.src));
   const site = (brand.images || []).filter((p) => p && typeof p.src === 'string');
   if (hasPhoto || site.length === 0) return null;
   const photo = site[0];

@@ -106,6 +106,12 @@ varies its accent and layout. To keep one exact email, put `"design": { "seed": 
 into the email to type, and the page shows the result. If the brief has an error the last good version stays on screen with the
 problem shown above it.
 
+**When the user asks for a change, edit the brief; do not start again.** "Make the headline shorter", "swap the second section for a quote",
+"add a price to each item", "warmer tone": change only those fields in `brief.json` and leave everything else as it is. The preview
+updates in place and the design stays. Start over (a new brief, a new design) only when they ask for a different email. When they say
+they like the design, pin it with `design.seed` so later edits cannot reshuffle it. If a request does not fit any block, say so and use
+the closest one (a photo catalogue, lookbook or team is a `gallery`; a receipt is a `table`) instead of writing HTML.
+
 For files instead: `node scripts/build.js --brand … --brief … --out out/email --check-urls` (add `--seed <text>` to repeat an email, `--look <name>` to try a look) writes `email.html`, `paste.html`,
 `email.txt`, `email.json` and a standalone `preview.html`.
 

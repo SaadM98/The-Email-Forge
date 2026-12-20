@@ -64,7 +64,7 @@ The router also tells the agent which sections suit a request and which to leave
 | Outreach | `paragraph`, `checklist`, `quote`, `ps` | grid, cards, stats, offer, banner |
 | Personal | `paragraph`, `ps` | everything else |
 | Something to look at | `image` or `media` first, one caption, one button | everything text-heavy |
-| Product | `columns`, `media`, `compare`, `cards`, `faq` | timeline, posts, stats unless real |
+| Product | `columns`, `media`, `compare`, `cards`, `faq`, or a `gallery` for a catalogue, lookbook or team | timeline, posts, stats unless real |
 
 ## Reading a style request
 

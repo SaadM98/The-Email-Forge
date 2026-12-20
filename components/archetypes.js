@@ -17,7 +17,7 @@ const CLASSIC_FRAME = Object.freeze({
   name: 'classic', width: 600, pad: 24, masthead: null, footer: null, hero: null, sectionHead: 'stacked', rhythm: 'open', align: 'left',
 });
 
-const SECTION_TYPES = ['stats', 'steps', 'cards', 'grid', 'pair', 'feature', 'timeline', 'spotlight', 'posts', 'quote', 'offer', 'contents', 'checklist', 'faq', 'compare', 'details', 'links', 'columns', 'media'];
+const SECTION_TYPES = ['stats', 'steps', 'cards', 'grid', 'pair', 'feature', 'timeline', 'spotlight', 'posts', 'quote', 'offer', 'contents', 'checklist', 'faq', 'compare', 'details', 'links', 'columns', 'media', 'gallery'];
 const LABELLED = ['cards', 'grid', 'feature', 'timeline', 'posts', 'steps', 'checklist', 'faq', 'compare', 'links', 'columns'];
 
 const has = (blocks, ...wanted) => blocks.some((b) => wanted.includes(b.type));
@@ -86,7 +86,7 @@ const ARCHETYPES = {
     frame: { width: [600, 640], pad: [24, 28], masthead: ['bar', 'plain'], footer: ['card', 'plain', 'columns'], hero: ['left', 'panel', 'center'], sectionHead: ['stacked', 'ruled'], rhythm: ['rules', 'open'], align: 'left' },
     design: { stats: ['tiles'], steps: ['circles', 'numerals'], cards: ['topbar'], offer: ['panel', 'ink'], closing: ['panel', 'center'], signoff: ['plain'], quote: ['panel'], eyebrow: ['pill'] },
     moods: ['soft', 'tint', 'loud', 'paper'],
-    eligible: (blocks) => has(blocks, 'cards', 'grid', 'pair', 'posts', 'spotlight', 'columns', 'media', 'compare'),
+    eligible: (blocks) => has(blocks, 'cards', 'grid', 'pair', 'posts', 'spotlight', 'columns', 'media', 'compare', 'gallery'),
     recipe: ['hero (title, one sentence, one button)', 'columns, media, cards, grid or pair', 'optional: compare or faq', 'closing'],
   },
   split: {
@@ -213,7 +213,7 @@ const CATEGORIES = [
   { id: 'outreach', use: 'paragraph, checklist, quote, ps', avoid: 'grid, cards, stats, offer, banner', test: /\b(cold|outreach|intro(duction)?|reach(ing)? out|partner|proposal|pitch|demo|book a call|meeting|collaborat|brokerage|prospect|referral|recruit|hiring|job offer|sponsor)/, pool: ['note', 'letter', 'split', 'editorial', 'statlead'], lead: 4 },
   { id: 'personal', use: 'paragraph, ps', avoid: 'everything else: keep it a note from a person', test: /\b(thank|appreciat|follow.?up|check.?in|checking in|personal|apolog|feedback|survey|review request|anniversary|congrat|season.s greetings|happy holidays|miss you|win.?back|we miss|happy birthday|birthday (email|wish|discount)|new year|resolution)/, pool: ['note', 'letter', 'poster', 'editorial'], lead: 4 },
   { id: 'visual', use: 'image or media first, then one caption and one button', avoid: 'everything text-heavy: stats, steps, faq, compare, columns', test: /\b(lookbook|gallery|postcard|artwork|illustration|flyer|mood ?board|campaign shots?|new arrivals|photo (email|drop|post)|just (a|one) (photo|image|picture))/, pool: ['postcard', 'poster', 'showcase'], keep: true },
-  { id: 'product', use: 'columns, media, compare, cards, faq', avoid: 'timeline, posts, stats unless real', test: /\b(feature|product update|capabilit|benefit|highlight|showcase|improv|upgrade|recipe|certificate|guide to|neighbou?rhood|spotlight|gift guide|destination guide|menu)/, pool: ['showcase', 'split', 'editorial', 'sequence', 'statlead'] },
+  { id: 'product', use: 'gallery (photos in a grid) for a catalogue, lookbook or team, columns, media, compare, cards, faq', avoid: 'timeline, posts, stats unless real', test: /\b(feature|product update|capabilit|benefit|highlight|showcase|improv|upgrade|recipe|certificate|guide to|neighbou?rhood|spotlight|gift guide|destination guide|menu|catalogue|catalog|lookbook|new arrivals|meet the team|our team|portfolio|gallery)/, pool: ['showcase', 'split', 'editorial', 'sequence', 'statlead'] },
 ];
 const GENERAL_POOL = ['editorial', 'letter', 'showcase', 'split', 'announcement', 'sequence', 'statlead'];
 const GENERAL_MENU = { use: 'feature, columns, checklist, media, ps', avoid: 'the same three sections you used in your last email' };

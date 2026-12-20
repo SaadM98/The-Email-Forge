@@ -18,6 +18,7 @@ const BLOCK_FIELDS = {
   timeline: ['label', 'title', 'items'],
   spotlight: ['label', 'title', 'body', 'url'],
   posts: ['label', 'title', 'items'],
+  gallery: ['items'],
   stats: ['items'],
   quote: ['quote', 'name'],
   steps: ['label', 'title', 'items'],
@@ -62,6 +63,7 @@ const ITEM_FIELDS = {
   pair: ['label', 'title', 'body'],
   timeline: ['tag', 'title', 'body'],
   posts: ['image', 'title', 'url'],
+  gallery: ['src', 'title'],
   pricing: ['name', 'price'],
   countdown: ['value', 'label'],
   social: ['label', 'url'],
@@ -151,6 +153,14 @@ function checkBlock(brand, block, index, errors) {
     });
   }
   if (block.type === 'compare' && Array.isArray(block.items) && block.items.length !== 2) errors.push(`${where} (compare) needs exactly 2 items: the old way and the new way.`);
+  if (block.type === 'gallery' && Array.isArray(block.items)) {
+    if (block.items.length < 2 || block.items.length > 8) errors.push(`${where} (gallery) needs 2 to 8 items.`);
+    if (block.columns !== undefined && ![2, 3].includes(block.columns)) errors.push(`${where} (gallery).columns must be 2 or 3.`);
+    block.items.forEach((item, i) => {
+      if (item && isText(item.src) && !HTTPS.test(item.src) && !/^@(site-image|stock:)/i.test(item.src) && !brand.assetBase) errors.push(`${where}.items[${i}].src is relative, so brand.assetBase is required.`);
+      if (item && item.url) checkLink(`${where}.items[${i}].url`, item.url, errors);
+    });
+  }
   if (block.type === 'columns' && Array.isArray(block.items) && (block.items.length < 2 || block.items.length > 3)) errors.push(`${where} (columns) needs 2 or 3 items.`);
   if (block.type === 'media' && block.side !== undefined && !['left', 'right'].includes(block.side)) errors.push(`${where} (media).side must be "left" or "right".`);
   if (block.type === 'banner') checkButton(`${where}.primary`, block.primary, errors);

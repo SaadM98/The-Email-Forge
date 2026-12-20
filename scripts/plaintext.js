@@ -40,6 +40,7 @@ const TEXT_BLOCKS = {
   timeline: (r, b) => lines(String(b.label).toUpperCase(), clean(b.title).replace(/\n/g, ' '), '', b.items.flatMap((i) => [`${i.tag}: ${clean(i.title)}`, `  ${clean(i.body)}`, ''])),
   spotlight: (r, b) => lines(String(b.label).toUpperCase(), clean(b.title), clean(b.body), `${b.linkLabel || 'Read more'}: ${r(b.url)}`),
   posts: (r, b) => lines(String(b.label).toUpperCase(), clean(b.title).replace(/\n/g, ' '), '', b.items.flatMap((i) => [clean(i.title), r(i.url), ''])),
+  gallery: (r, b) => lines(b.label ? String(b.label).toUpperCase() : null, b.title ? clean(b.title).replace(/\n/g, ' ') : null, '', b.items.flatMap((i) => [`${clean(i.title)}${i.price ? ` (${i.price})` : ''}`, ...(i.body ? [`  ${clean(i.body)}`] : []), ...(i.url ? [`  ${r(i.url)}`] : []), ''])),
   stats: (r, b) => b.items.map((i) => `${i.value}  ${clean(i.label)}`),
   quote: (r, b) => lines(b.rating ? `${'*'.repeat(Math.round(b.rating))} (${Math.round(b.rating)}/5)` : null, `"${clean(b.quote)}"`, `- ${b.name}${b.role ? `, ${b.role}` : ''}`),
   steps: (r, b) => lines(String(b.label).toUpperCase(), clean(b.title).replace(/\n/g, ' '), '', b.items.flatMap((i, n) => [`${n + 1}. ${clean(i.title)}`, `   ${clean(i.body)}`])),

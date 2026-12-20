@@ -90,6 +90,9 @@ Optional photo: `src` (`"@site-image"`, `"@stock:<what it shows>"` or a hosted h
 ### `banner`
 `title`, optional `body`, `label` and `primary`. An edge-to-edge statement band in the accent colour (or ink). Use it once.
 
+### `gallery`
+`items` (2 to 8): of `{ "src", "alt", "title", "body", "price", "url", "linkLabel" }`, optional `label`, `title` and `columns` (2 or 3, default 2). Photos in a grid: a shop catalogue, a lookbook, a team, a gallery. Each item is a picture, a title, and optionally a price, a line of text and a link. `src` can be `@site-image`, `@site-image:N`, `@stock:<what it shows>` or a hosted https image. Two across stays two across on a phone; three across stacks. The photos keep their own shape, so photos of one shape look best. Its style (a panel behind each item, or plain) comes from the design seed.
+
 ### `media`
 `src`, `alt`, `title`, `body`, optional `label`, `side` (`left` or `right`), `url`, `linkLabel`. An image beside its text.
 
@@ -154,7 +157,7 @@ These cover transactional and one-piece emails. Plain-text fields like every oth
 
 ## Images: `@site-image` and `@stock:...`
 
-Any block that takes a picture (`image`, `media`, `video`, and each `posts` item's `image`) accepts these instead of an address:
+Any block that takes a picture (`image`, `media`, `video`, each `posts` item's `image` and each `gallery` item's `src`) accepts these instead of an address:
 
 | `src` | What you get |
 | --- | --- |
@@ -178,7 +181,8 @@ Site photos that are WebP are served as JPEG through wsrv.nl, a free image proxy
 | Event invitation | hero, details, columns, faq, ps |
 | Launch | hero, banner, compare, checklist, offer |
 | Personal note | paragraph, paragraph, ps, signoff (no hero) |
-| Photo or lookbook | image, paragraph, button (no hero) |
+| Photo or lookbook | image, paragraph, button (no hero), or a gallery for several photos |
+| Shop catalogue or team | hero, gallery, button |
 | Receipt or booking | callout, table, details, button, fineprint |
 | Sign-in code | paragraph, code, button, fineprint |
 | Pricing or class launch | hero, countdown, pricing, progress, social |

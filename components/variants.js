@@ -26,6 +26,7 @@ const OPTIONS = {
   checklist: ['tick', 'dot', 'number'],
   links: ['arrows', 'numbered', 'plain'],
   compare: ['panel', 'split'],
+  gallery: ['plain', 'card'],
 };
 
 /**

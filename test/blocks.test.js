@@ -83,7 +83,7 @@ test('a light footer shows the dark logo and a dark footer shows the light logo'
 });
 
 test('block list is the documented list', () => {
-  assert.deepStrictEqual([...BLOCK_TYPES].sort(), ['banner', 'button', 'cards', 'checklist', 'closing', 'columns', 'compare', 'contents', 'details', 'divider', 'faq', 'links', 'media', 'ps', 'feature', 'grid', 'hero', 'image', 'offer', 'pair', 'paragraph', 'posts', 'quote', 'signoff', 'spotlight', 'stats', 'steps', 'timeline', 'table', 'pricing', 'countdown', 'video', 'code', 'callout', 'fineprint', 'progress', 'social'].sort());
+  assert.deepStrictEqual([...BLOCK_TYPES].sort(), ['banner', 'button', 'cards', 'checklist', 'closing', 'columns', 'compare', 'contents', 'details', 'divider', 'faq', 'links', 'media', 'ps', 'feature', 'grid', 'hero', 'image', 'offer', 'pair', 'paragraph', 'posts', 'quote', 'signoff', 'spotlight', 'stats', 'steps', 'timeline', 'table', 'pricing', 'countdown', 'video', 'code', 'callout', 'fineprint', 'progress', 'social', 'gallery'].sort());
 });
 
 test('the Pine Tea example (no logo, own fonts and colours) builds and passes every check', () => {
@@ -113,4 +113,59 @@ test('the design brief says where a photo belongs, and that a note stays text-on
   const notes = outputs.filter((o) => /^Composition: Note \(note\)/m.test(o));
   assert.ok(notes.length >= 2, 'a thank-you note reaches the note composition even before any blocks are written');
   for (const o of notes) assert.match(o, /Photos: No photo/, 'a note stays text-only');
+});
+
+// ---- gallery: photos in a grid (a shop catalogue, a lookbook, a team)
+const galleryBrand = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'examples', 'pine-tea', 'brand.json'), 'utf8'));
+const shot = (n) => `https://img.example/${n}.jpg`;
+const galleryItems = (n) => Array.from({ length: n }, (_, i) => ({ src: shot(i), alt: `Photo ${i}`, title: `Blend ${i}`, price: `$${10 + i}`, url: '@site/shop', linkLabel: 'Shop now' }));
+const galleryEmail = (gallery, design = {}) => buildEmail(galleryBrand, {
+  subject: 'S', preheader: 'A preview line that is long enough to be sensible here.', reason: 'You are receiving this because you signed up.',
+  blocks: [{ type: 'hero', eyebrow: 'New', title: 'T', sub: 'A short line under the headline.', primary: { label: 'Go', url: '@call' } }, { type: 'gallery', ...gallery }],
+  design: { seed: 'gl1', ...design },
+}, { history: false });
+
+test('a gallery puts the pictures, titles, prices and links in a grid', () => {
+  const html = galleryEmail({ title: 'Fresh in', items: galleryItems(4) }).html;
+  for (let i = 0; i < 4; i += 1) assert.ok(html.includes(shot(i)), `photo ${i} is in the email`);
+  assert.match(html, /Blend 2/);
+  assert.match(html, /\$12/);
+  assert.match(html, /Shop now/);
+});
+
+test('two across stays two across on a phone, and three across stacks and fills the width', () => {
+  const two = galleryEmail({ items: galleryItems(4) }).html;
+  const three = galleryEmail({ columns: 3, items: galleryItems(3) }).html;
+  assert.match(two, /<td class="g2" width="48\.50%"/, 'two across keeps its cells beside each other on a phone');
+  assert.ok(!/<td class="tile" width="48/.test(two));
+  assert.match(three, /<td class="tile" width="32\.00%"/, 'three across uses the cells a phone stacks');
+  assert.match(three, /<img class="fluid gwide"/, 'stacked photos may fill the width');
+});
+
+test('a short last row keeps the column width with empty cells a phone hides', () => {
+  const html = galleryEmail({ items: galleryItems(3) }).html;
+  assert.match(html, /<td class="gfill"/);
+  assert.match(html, /\.gfill\{display:none!important;\}/);
+});
+
+test('a gallery card style puts each item on a panel of its own, and the plain style does not', () => {
+  const card = galleryEmail({ items: galleryItems(2) }, { gallery: 'card' }).html;
+  const plain = galleryEmail({ items: galleryItems(2) }, { gallery: 'plain' }).html;
+  assert.match(card, /<td class="g2"[^>]*bgcolor="#[0-9A-Fa-f]{6}"/);
+  assert.ok(!/<td class="g2"[^>]*bgcolor/.test(plain));
+});
+
+test('a gallery needs 2 to 8 items, 2 or 3 columns, and each item a picture and a title', () => {
+  const problems = (gallery) => { try { galleryEmail(gallery); return []; } catch (e) { return e.problems || [e.message]; } };
+  assert.ok(problems({ items: galleryItems(1) }).some((p) => /gallery\) needs 2 to 8 items/.test(p)));
+  assert.ok(problems({ items: galleryItems(9) }).some((p) => /gallery\) needs 2 to 8 items/.test(p)));
+  assert.ok(problems({ columns: 4, items: galleryItems(4) }).some((p) => /columns must be 2 or 3/.test(p)));
+  assert.ok(problems({ items: [{ src: shot(1) }, { src: shot(2), title: 'B' }] }).some((p) => /items\[0\]\.title is required/.test(p)));
+  assert.deepStrictEqual(problems({ items: galleryItems(2) }), []);
+});
+
+test('a gallery is in the plain-text version too, with prices and links', () => {
+  const txt = galleryEmail({ title: 'Fresh in', items: galleryItems(2) }).text;
+  assert.match(txt, /Blend 0 \(\$10\)/);
+  assert.match(txt, /Blend 1 \(\$11\)/);
 });

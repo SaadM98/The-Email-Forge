@@ -192,6 +192,45 @@ SECTIONS.columns = (theme, _resolve, b) => {
   return P.section(`${top}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>`, b.top === undefined ? 56 : b.top);
 };
 
+/**
+ * Photos in a grid: a shop catalogue, a lookbook, a team, a gallery, a logo wall. Two or three across.
+ * Items: { src, alt?, title, body?, price?, url?, linkLabel? }. The pictures keep their own shape, so photos of one shape look best.
+ * Two across stays two across on a phone; three across stacks. Each item is a cell, so a row of cards is the height of its tallest.
+ */
+SECTIONS.gallery = (theme, resolve, b) => {
+  const { C, SANS, SERIF, R, S, D, brand } = theme;
+  const n = b.items.length;
+  const cols = b.columns === 3 && n >= 3 ? 3 : 2;
+  const card = (D.gallery || 'plain') === 'card';
+  const pad = card ? 14 : 0;
+  const imgPx = (cols === 3 ? 177 : 267) - pad * 2;
+  const gapPct = cols === 3 ? 2 : 3;
+  const cellPct = ((100 - gapPct * (cols - 1)) / cols).toFixed(2);
+  const klass = cols === 3 ? 'tile' : 'g2';
+  const titleSize = cols === 3 ? 17 : 19;
+  const link = (item, inner) => (item.url ? `<a href="${attr(resolve(item.url))}" target="_blank" style="text-decoration:none;color:${C.ink};">${inner}</a>` : inner);
+  const cell = (item) => {
+    const img = `<img class="fluid${cols === 3 ? ' gwide' : ''}" src="${attr(assetUrl(brand, item.src))}" width="${imgPx}" alt="${attr(item.alt || item.title)}" style="display:block;width:100%;max-width:${imgPx}px;height:auto;border:0;border-radius:${R.image}px;">`;
+    const inner = `${link(item, img)}<p style="margin:14px 0 0 0;font-family:${SERIF};font-weight:${S.headWeight};font-size:${titleSize}px;line-height:${titleSize + 6}px;color:${C.ink};">${link(item, text(theme, item.title))}</p>`
+      + (item.price ? `<p style="margin:6px 0 0 0;font-family:${SANS};font-size:15px;line-height:22px;font-weight:600;color:${C.ink};">${esc(item.price)}</p>` : '')
+      + (item.body ? `<p style="margin:6px 0 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.text};">${text(theme, item.body)}</p>` : '')
+      + (item.url && item.linkLabel ? `<p style="margin:10px 0 0 0;">${P.textLink(theme, item.linkLabel, resolve(item.url))}</p>` : '');
+    const look = card ? `background-color:${C.panel};border-radius:${R.card}px;padding:${pad}px;` : '';
+    return `<td class="${klass}" width="${cellPct}%" valign="top"${card ? ` bgcolor="${C.panel}"` : ''} style="width:${cellPct}%;${look}">${inner}</td>`;
+  };
+  const between = () => (cols === 3 ? P.tileGap(gapPct) : `<td width="${gapPct}%" style="width:${gapPct}%;font-size:0;line-height:0;">&nbsp;</td>`);
+  // A short last row keeps the same column widths, with empty cells that a phone hides, so its items are not stretched.
+  const filler = () => `<td class="gfill" width="${gapPct}%" style="width:${gapPct}%;font-size:0;line-height:0;">&nbsp;</td><td class="gfill" width="${cellPct}%" style="width:${cellPct}%;font-size:0;line-height:0;">&nbsp;</td>`;
+  const rows = [];
+  for (let i = 0; i < n; i += cols) rows.push(b.items.slice(i, i + cols));
+  const body = rows.map((row, r) => {
+    const cells = row.map(cell).join(between()) + filler().repeat(cols - row.length);
+    return `<tr><td style="padding:${r === 0 ? 0 : 20}px 0 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table></td></tr>`;
+  }).join('');
+  const heading = b.title || b.label ? `${head(theme, { label: b.label || '', title: b.title || '' })}${P.gap(28)}` : '';
+  return P.section(`${heading}${table(body)}`, b.top === undefined ? 56 : b.top);
+};
+
 /** A postscript line. The most-read part of many emails, so it gets its own place. */
 SECTIONS.ps = (theme, _resolve, b) => {
   const { C, SANS } = theme;

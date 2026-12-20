@@ -121,7 +121,7 @@ The agent asks for your postal address and the link the button should go to, bui
 ```bash
 git clone https://github.com/SaadM98/The-Email-Forge && cd The-Email-Forge
 npm run dev          # opens the live preview for the Pine Tea example. No install needed.
-npm test             # 125 tests
+npm test             # 131 tests
 ```
 
 ## The preview page
@@ -168,7 +168,7 @@ checks, not as ground truth.
 
 ## Blocks
 
-Thirty-six blocks you can write, all plain-text fields. Full reference in [references/blocks.md](references/blocks.md).
+Thirty-seven blocks you can write, all plain-text fields. Full reference in [references/blocks.md](references/blocks.md).
 
 | Block | For |
 | --- | --- |
@@ -188,6 +188,7 @@ Thirty-six blocks you can write, all plain-text fields. Full reference in [refer
 | `details` | Date, time, place, price as a ticket stub, ruled rows or big type |
 | `links` `columns` | A reading list with arrows or numbers; two or three short columns |
 | `banner` `media` `ps` | An edge-to-edge statement band; an image beside its text; a postscript |
+| `gallery` | Photos in a grid with titles, prices and links: a shop catalogue, a lookbook, a team |
 
 The footer is always added: it carries the legal address, the reason line and `{{unsubscribe_link}}`. The header is added unless the composition drops it, and a hero is optional. A digest also adds its own `contents` list.
 
@@ -235,7 +236,7 @@ Every rule here exists because a real email broke. They are written up, with wha
 
 | | |
 | --- | --- |
-| Builds, checks, the 36 blocks, the compositions, the layout designs and the looks | 125 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
+| Builds, checks, the 37 blocks, the compositions, the layout designs and the looks | 131 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
 | Brand extraction | A real-browser test against a local page, plus the 10-site run above |
 | Copy email | Clipboard contents captured and inspected in Chrome: rendered rich text, edits included, no preview line, no comments |
 | Layout | Rendered in Chrome at desktop and phone widths |
