@@ -95,4 +95,29 @@ function resolveImages(brand, brief, stock = {}) {
   return { brief: { ...brief, blocks }, notes, errors };
 }
 
-module.exports = { resolveImages, stockQueries, stockKey, SITE, STOCK };
+// Compositions that read better with a photo on the hero. The rest (letters, notes, receipts, stat-led pages) stay as they are.
+const PHOTO_FRIENDLY = ['announcement', 'editorial', 'showcase', 'split', 'invitation', 'sequence'];
+
+/**
+ * When the email has a hero but no photo anywhere, and the site has photos of its own, put the best unused one on the hero.
+ * Site photos only, never a guessed stock photo: a picture from the sender's own site is always theirs and always on-topic enough.
+ * Returns { src, alt, note } or null. brief.photo === false turns it off.
+ */
+function autoHeroPhoto(brand, brief, composition) {
+  if (!PHOTO_FRIENDLY.includes(composition) || brief.photo === false) return null;
+  const blocks = brief.blocks || [];
+  const hero = blocks.find((b) => b && b.type === 'hero');
+  if (!hero || hero.src) return null;
+  const hasPhoto = blocks.some((b) => b && ['image', 'media', 'video'].includes(b.type) && b.src)
+    || blocks.some((b) => b && b.type === 'posts' && (b.items || []).some((i) => i && i.image));
+  const site = (brand.images || []).filter((p) => p && typeof p.src === 'string');
+  if (hasPhoto || site.length === 0) return null;
+  const photo = site[0];
+  return {
+    src: photo.src,
+    alt: photo.alt || `${brand.name} photo`,
+    note: { level: 'info', rule: 'auto-photo', message: `The site's best photo was added to the hero, because a ${composition} email reads better with one. Set "photo": false in the brief to leave it out, or set the hero's "src" to choose another.` },
+  };
+}
+
+module.exports = { resolveImages, stockQueries, stockKey, autoHeroPhoto, PHOTO_FRIENDLY, SITE, STOCK };

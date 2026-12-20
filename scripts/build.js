@@ -20,7 +20,7 @@ const { toPlainText } = require('./plaintext');
 const { renderPreview } = require('./preview');
 const { lintEmail, checkUrls, formatFindings } = require('./lint');
 const history = require('./history');
-const { resolveImages, stockQueries } = require('../components/images');
+const { resolveImages, stockQueries, autoHeroPhoto } = require('../components/images');
 const { prefetchStock } = require('./stock');
 
 /** What the email is for, in words, for routing it to a composition. brief.intent when the agent set one. */
@@ -71,6 +71,9 @@ function buildEmail(brand, input, options = {}) {
   // The composition (archetype) is chosen first, from what the email is for and which blocks it has. It decides the skeleton and
   // which brand-true moods suit it. A theme named in the request ("Halloween", "dark") applies only when no look is set.
   const arch = resolveArchetype({ archetype: brief.archetype, intent: intentOf(brief), blocks: brief.blocks, seed });
+  // A hero with no photo anywhere in the email gets the site's best one when the composition suits it (opt out with "photo": false).
+  const auto = autoHeroPhoto(brand, { ...brief, blocks: arch.blocks }, arch.name);
+  if (auto) arch.blocks = arch.blocks.map((b) => (b && b.type === 'hero' ? { ...b, src: auto.src, alt: auto.alt } : b));
   const lookRequest = options.look !== undefined ? options.look : brief.look;
   const lookChoice = lookRequest !== undefined ? lookRequest : (brief.intent ? detectTheme(brief.intent) || undefined : undefined);
   const look = resolveLook({ brand, look: lookChoice, seed, pool: arch.moods });
@@ -99,7 +102,7 @@ function buildEmail(brand, input, options = {}) {
     look: { name: look.name, base: look.base, themed: look.themed },
     archetype: { name: arch.name, why: arch.why },
   };
-  const findings = [...lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand: look.brand }), ...arch.notes, ...look.notes, ...imaged.notes, ...staticNotes(brief)];
+  const findings = [...lintEmail({ html, subject: meta.subject, preheader: meta.preheader, brand: look.brand }), ...arch.notes, ...look.notes, ...imaged.notes, ...(auto ? [auto.note] : []), ...staticNotes(brief)];
   return { html, paste: toPaste(html), text: toPlainText(brand, brief), meta, findings };
 }
 

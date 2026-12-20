@@ -227,3 +227,24 @@ test('an image block whose stock photo cannot be found is still an error, becaus
   const out = resolveImages(brand, { blocks: [{ type: 'image', src: '@stock:nothing found here' }] }, {});
   assert.strictEqual(out.errors.length, 1);
 });
+
+const { autoHeroPhoto } = require('../components/images');
+const siteBrand = { name: 'Pine Tea Co.', images: [{ src: 'https://site.example/a.jpg', alt: 'The tea shop' }, { src: 'https://site.example/b.jpg' }] };
+const heroOnly = { blocks: [{ type: 'hero', title: 'T' }, { type: 'paragraph', body: 'x' }] };
+
+test('a photo-friendly composition with no photo gets the site\'s best photo on the hero', () => {
+  const got = autoHeroPhoto(siteBrand, heroOnly, 'showcase');
+  assert.strictEqual(got.src, 'https://site.example/a.jpg');
+  assert.strictEqual(got.alt, 'The tea shop');
+  assert.strictEqual(got.note.rule, 'auto-photo');
+});
+
+test('text-led compositions, an opt-out, an existing photo or a site with no photos get nothing added', () => {
+  assert.strictEqual(autoHeroPhoto(siteBrand, heroOnly, 'note'), null, 'a note stays text');
+  assert.strictEqual(autoHeroPhoto(siteBrand, heroOnly, 'notice'), null, 'a receipt stays text');
+  assert.strictEqual(autoHeroPhoto(siteBrand, { ...heroOnly, photo: false }, 'showcase'), null, 'photo:false opts out');
+  assert.strictEqual(autoHeroPhoto(siteBrand, { blocks: [{ type: 'hero', title: 'T', src: 'https://x.example/own.jpg' }] }, 'showcase'), null, 'a hero photo already chosen is kept');
+  assert.strictEqual(autoHeroPhoto(siteBrand, { blocks: [{ type: 'hero', title: 'T' }, { type: 'media', src: 'https://x.example/m.jpg', alt: 'm', title: 't', body: 'b' }] }, 'showcase'), null, 'an email that already has a photo is left alone');
+  assert.strictEqual(autoHeroPhoto({ name: 'X', images: [] }, heroOnly, 'showcase'), null, 'no site photos, nothing to add');
+  assert.strictEqual(autoHeroPhoto(siteBrand, { blocks: [{ type: 'paragraph', body: 'x' }] }, 'showcase'), null, 'no hero, nowhere to put it');
+});
