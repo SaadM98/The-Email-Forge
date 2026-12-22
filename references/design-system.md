@@ -5,7 +5,8 @@ not produce two versions of one template. A thank-you note, a product launch, a 
 different kinds of email, and they should look like it.
 
 Only one thing is fixed in every email: the **footer**. It carries the sender's legal address, the reason line and
-`{{unsubscribe_link}}`, and it can be as small as one quiet line. Everything else is chosen.
+`{{unsubscribe_link}}`, and it can be as small as one quiet line. Everything else is chosen. If the brand has footer art, an
+email that shows pictures ends on the dark footer card that draws it. The plain footer never draws it.
 
 ## Three layers
 

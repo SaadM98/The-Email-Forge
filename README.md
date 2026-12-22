@@ -214,7 +214,7 @@ Every rule exists because a real email broke. They are written up, with what was
 
 | | |
 | --- | --- |
-| Builds, checks, the 37 blocks, the compositions, the layout designs and the looks | 131 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
+| Builds, checks, the 37 blocks, the compositions, the layout designs and the looks | 136 automated tests, including snapshot tests of the example emails, every seeded design and every look, and a contrast check across presets, moods and seeds |
 | Brand extraction | A real-browser test against a local page, plus the 10-site run above |
 | Copy email | Clipboard contents captured and inspected in Chrome: rendered rich text, edits included, no preview line, no comments |
 | Layout | Rendered in Chrome at desktop and phone widths |

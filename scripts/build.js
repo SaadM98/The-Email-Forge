@@ -9,7 +9,7 @@ const path = require('path');
 const { createTheme } = require('../components/theme');
 const { resolveDesign, newSeed, applyDensity } = require('../components/variants');
 const { resolveLook, detectTheme } = require('../components/looks');
-const { resolveArchetype } = require('../components/archetypes');
+const { resolveArchetype, keepFooterArt } = require('../components/archetypes');
 const F = require('../components/frames');
 const { linkResolver } = require('../components/util');
 const { BLOCKS, header, footer } = require('../components/blocks');
@@ -77,8 +77,9 @@ function buildEmail(brand, input, options = {}) {
   const lookRequest = options.look !== undefined ? options.look : brief.look;
   const lookChoice = lookRequest !== undefined ? lookRequest : (brief.intent ? detectTheme(brief.intent) || undefined : undefined);
   const look = resolveLook({ brand, look: lookChoice, seed, pool: arch.moods });
-  const design = resolveDesign({ seed, overrides: { ...arch.design, ...look.hints, ...(brief.design || {}) } });
-  const theme = createTheme(look.brand, brief.campaign, design, look.style, arch.frame);
+  const footerArt = keepFooterArt(arch.frame, arch.blocks, brand);
+  const design = resolveDesign({ seed, overrides: { ...arch.design, ...look.hints, ...footerArt.design, ...(brief.design || {}) } });
+  const theme = createTheme(look.brand, brief.campaign, design, look.style, footerArt.frame);
   const resolve = linkResolver(brand, brief.campaign);
   const composed = arch.name !== 'classic';
   const body = composed

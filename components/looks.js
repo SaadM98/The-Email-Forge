@@ -213,7 +213,10 @@ function resolveLook({ brand, look, seed: rawSeed = null, pool = null }) {
   } else if (MOODS[base]) {
     const mood = MOODS[base](brand);
     colors = { ...colors, ...(mood.colors || {}) };
-    radius = { ...radius, ...mood.radius };
+    // Corner shapes are part of the brand, measured from its site. A mood the seed picked on its own may restyle colour, type and
+    // layout, but it does not reshape the site's buttons, cards or images. A mood the brief asks for by name does.
+    const pickedBySeed = look === undefined || look === null;
+    radius = pickedBySeed ? { ...mood.radius, ...radius } : { ...radius, ...mood.radius };
     style = { ...style, ...mood.style };
     hints = { ...mood.hints };
   }

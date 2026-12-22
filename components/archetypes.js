@@ -270,6 +270,19 @@ function realise(name, random) {
   return { frame, design };
 }
 
+// Footer styles that do not draw the brand's footer picture.
+const FOOTERS_WITHOUT_ART = ['band', 'minimal', 'columns'];
+const showsPictures = (blocks) => blocks.some((b) => b && (b.src || (Array.isArray(b.items) && b.items.some((item) => item && item.src))));
+
+/**
+ * The footer picture is part of the brand. An email that already shows pictures ends on the footer card, which draws it; a
+ * text-only email keeps whatever footer its composition picks. Returns the frame, and the design setting to lay over the seeded one.
+ */
+function keepFooterArt(frame, blocks, brand) {
+  if (!(brand.footer && brand.footer.image && showsPictures(blocks))) return { frame, design: {} };
+  return { frame: FOOTERS_WITHOUT_ART.includes(frame.footer) ? { ...frame, footer: 'card' } : frame, design: { footer: 'card' } };
+}
+
 function describeNeeds(name) {
   return ({
     statlead: 'a stats block to lead with', showcase: 'cards, a grid, a pair or posts', split: 'a stats block or a note on the hero', sequence: 'a steps or timeline block',
@@ -307,4 +320,4 @@ function validateArchetype(value) {
   return [`brief.archetype "${value}" is not one of: classic, ${ARCHETYPE_NAMES.join(', ')}.`];
 }
 
-module.exports = { GENERAL_MENU, ARCHETYPES, ARCHETYPE_NAMES, CATEGORIES, CLASSIC_FRAME, SECTION_TYPES, LABELLED, resolveArchetype, routeIntent, realise, validateArchetype };
+module.exports = { GENERAL_MENU, ARCHETYPES, ARCHETYPE_NAMES, CATEGORIES, CLASSIC_FRAME, SECTION_TYPES, LABELLED, resolveArchetype, routeIntent, realise, validateArchetype, keepFooterArt };

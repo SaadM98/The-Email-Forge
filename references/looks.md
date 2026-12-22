@@ -30,7 +30,7 @@ You choose a look from what the user says about the feel. Write it as `"look"` i
 | anything else (clowns, circus, Diwali, a team's colours) | a **custom look** below |
 | "surprise me" | `"random"` |
 
-Brand-true moods, chosen from the seed when there is no `look`: `soft`, `crisp`, `paper`, `tint`, `loud`, `inverse`. They keep the brand's colours and fonts and use them differently.
+Brand-true moods, chosen from the seed when there is no `look`: `soft`, `crisp`, `paper`, `tint`, `loud`, `inverse`. They keep the brand's colours and fonts and use them differently. A mood picked from the seed also keeps the corner shapes measured from the site, so buttons stay the way they are there. Naming a mood in the brief (`"look": "crisp"`) applies its shapes too.
 
 Presets are generic styles. None of them copies a real company's brand. "Like Apple" means clean, spacious and quiet, which is `product`. "Like Stripe", "like Vercel" and "like Notion" are asking for a design language, not a logo: use `fintech`, `mono` or `notebook`, which borrow the feel (type weight, corner size, colour restraint) and none of the branding.
 

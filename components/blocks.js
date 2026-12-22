@@ -369,7 +369,8 @@ function footer(theme, brief) {
   const R = plain ? { ...theme.R, image: 0 } : theme.R;
   const f = brand.footer;
   const link = (l) => `<a href="${attr(l.url)}" target="_blank" style="color:${C.footerText};text-decoration:none;">${esc(l.label)}</a>`;
-  const image = f.image
+  // The footer picture is made to fade into the dark card. On the page background its fade would stop dead, so plain leaves it out.
+  const image = f.image && !plain
     ? `<tr><td style="font-size:0;line-height:0;border-radius:${R.image}px ${R.image}px 0 0;"><a href="${attr(brand.url)}" target="_blank"><img class="fluid" src="${attr(assetUrl(brand, f.image))}" width="552" alt="" style="display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:${R.image}px ${R.image}px 0 0;"></a></td></tr>`
     : '';
   // A dark footer needs the light logo and a light footer needs the dark one. With no matching logo, use the brand name as text
@@ -387,7 +388,7 @@ function footer(theme, brief) {
   return `<tr><td class="px" style="padding:${plain ? 56 : 72}px 24px 24px 24px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.footerBg}" style="background-color:${C.footerBg};border-radius:${R.image}px;">
     ${rule}${image}
-    <tr><td class="foot" style="padding:${f.image ? 6 : 34}px 32px 34px 32px;">
+    <tr><td class="foot" style="padding:${image ? 6 : 34}px 32px 34px 32px;">
       ${logo}
       ${nav}
       <!-- FOOTER:START (if your sender appends its own legal footer, delete this block) -->
