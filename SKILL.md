@@ -123,7 +123,9 @@ both Desktop and Phone widths and look at it before you say it is done. `--check
 Tell the user exactly this:
 1. In the preview click **Copy email** and paste into the sender's editor. It copies the rendered email, so it looks the same when pasted.
 2. Click **Copy subject** and paste it into the subject field. Set the preview text too if the sender has a field for it.
-3. If the sender adds its own footer or unsubscribe, delete the block between `FOOTER:START` and `FOOTER:END` (in the HTML code) so there is only one.
+3. If the sender adds its own unsubscribe link when it sends, set `"unsubscribe": false` under `footer` in `brand.json` and rebuild, so the reader
+   does not see two. Only do this when the user says so. The address stays. If the sender adds a whole legal footer (address too), delete the block
+   between `FOOTER:START` and `FOOTER:END` (in the HTML code).
 4. Send a test to themselves first, and open it on a phone.
 5. Say what was measured from the site, what you filled in by hand, and what is untested. The tool has been checked in Chrome, not in a real
    Gmail, Apple Mail or Outlook inbox.

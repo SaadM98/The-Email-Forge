@@ -45,8 +45,9 @@ break the sentence.
 
 ## The footer is law, not decoration
 Commercial email must carry the sender's real name and postal address and a working unsubscribe. The builder adds the unsubscribe
-link as `{{unsubscribe_link}}`. Many senders add their own footer and unsubscribe: if so, delete the block between
-`FOOTER:START` and `FOOTER:END` so there are not two. The reason line says why the person is receiving the email, and it must be true.
+link as `{{unsubscribe_link}}`. If the sender adds its own unsubscribe link when it sends, set `footer.unsubscribe` to `false` in
+`brand.json`. If it adds a whole legal footer, delete the block between `FOOTER:START` and `FOOTER:END`. Either way there should be
+exactly one. The reason line says why the person is receiving the email, and it must be true.
 This guide is not legal advice. Cold email rules differ by country (CASL in Canada, CAN-SPAM in the US, GDPR and PECR in Europe):
 tell the user to check the rules for the places they send to.
 

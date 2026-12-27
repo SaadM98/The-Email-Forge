@@ -90,6 +90,7 @@ function validateBrand(brand) {
   }
   if (!brand.footer || !isText(brand.footer.legal)) errors.push('brand.footer.legal (company name and postal address) is required: commercial email must carry one.');
   if (brand.footer && brand.footer.image && !HTTPS.test(brand.footer.image) && !brand.assetBase) errors.push('brand.footer.image is relative, so brand.assetBase is required.');
+  if (brand.footer && brand.footer.unsubscribe !== undefined && typeof brand.footer.unsubscribe !== 'boolean') errors.push('brand.footer.unsubscribe must be true or false.');
   return errors;
 }
 

@@ -5,7 +5,7 @@
 //
 // The classic header and footer stay in blocks.js and are untouched, so an email with no archetype is byte-identical to before.
 
-const { esc, attr, text, isDark } = require('./util');
+const { esc, attr, text, isDark, footerLinks } = require('./util');
 const P = require('./primitives');
 const { SECTION_TYPES } = require('./archetypes');
 const { applyDensity } = require('./variants');
@@ -81,7 +81,7 @@ function footerParts(theme, brief, { fg, muted, onDark, center }) {
     navStacked: (brand.nav || []).map((l) => `<p style="margin:0 0 6px 0;font-family:${SANS};font-size:14px;line-height:22px;color:${fg};">${link(l)}</p>`).join(''),
     legal: `<p style="margin:22px 0 0 0;${align}font-family:${SANS};font-size:13px;line-height:20px;color:${muted};">${esc(f.legal)}</p>`,
     reason: `<p style="margin:6px 0 0 0;${align}font-family:${SANS};font-size:13px;line-height:20px;color:${muted};">${text(theme, brief.reason)}</p>`,
-    unsub: `<p style="margin:12px 0 0 0;${align}font-family:${SANS};font-size:13px;line-height:20px;color:${fg};"><a href="{{unsubscribe_link}}" target="_blank" style="color:${fg};text-decoration:underline;">Unsubscribe</a>${f.privacyUrl ? ` &nbsp;&nbsp; <a href="${attr(f.privacyUrl)}" target="_blank" style="color:${fg};text-decoration:underline;">Privacy Policy</a>` : ''}</p>`,
+    unsub: footerLinks(f, `margin:12px 0 0 0;${align}font-family:${SANS};font-size:13px;line-height:20px;color:${fg};`, fg),
   };
 }
 

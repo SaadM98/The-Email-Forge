@@ -82,4 +82,17 @@ function luminance(hex) {
 /** True when text on this background needs to be light. */
 const isDark = (hex) => luminance(hex) < 0.18;
 
-module.exports = { esc, attr, text, plain, assetUrl, linkResolver, luminance, isDark };
+/**
+ * The footer's link line: unsubscribe and privacy policy. footer.unsubscribe === false means the sender adds its own
+ * unsubscribe link when it sends, so ours is left out and the reader does not see two. Empty when there is nothing to link.
+ */
+function footerLinks(footer, style, color) {
+  const link = (href, label) => `<a href="${href}" target="_blank" style="color:${color};text-decoration:underline;">${label}</a>`;
+  const links = [
+    footer.unsubscribe === false ? '' : link('{{unsubscribe_link}}', 'Unsubscribe'),
+    footer.privacyUrl ? link(attr(footer.privacyUrl), 'Privacy Policy') : '',
+  ].filter(Boolean);
+  return links.length ? `<p style="${style}">${links.join(' &nbsp;&nbsp; ')}</p>` : '';
+}
+
+module.exports = { esc, attr, text, plain, assetUrl, linkResolver, luminance, isDark, footerLinks };

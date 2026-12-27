@@ -57,7 +57,8 @@ function toPlainText(brand, brief) {
     const part = TEXT_BLOCKS[block.type](resolve, block, brand, assetUrl);
     if (part.length) out.push(...part, '', rule, '');
   }
-  out.push(brand.footer.legal, clean(brief.reason), '', 'Unsubscribe: {{unsubscribe_link}}');
+  out.push(brand.footer.legal, clean(brief.reason));
+  if (brand.footer.unsubscribe !== false) out.push('', 'Unsubscribe: {{unsubscribe_link}}');
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
 }
 

@@ -36,7 +36,11 @@ function lintEmail({ html, subject, preheader, brand }) {
     if (!allowedTags.has(name)) add('error', 'merge-tag', `Unknown merge tag {{${name}}}. It would reach the reader as raw text. Allowed: ${[...allowedTags].join(', ')}.`);
   }
 
-  if (!html.includes('{{unsubscribe_link}}')) add('error', 'unsubscribe', 'No {{unsubscribe_link}} found. Commercial email needs a working unsubscribe.');
+  if (brand && brand.footer && brand.footer.unsubscribe === false) {
+    add('info', 'unsubscribe', 'No unsubscribe link in this email: brand.footer.unsubscribe is false, so the sender must add one when it sends.');
+  } else if (!html.includes('{{unsubscribe_link}}')) {
+    add('error', 'unsubscribe', 'No {{unsubscribe_link}} found. Commercial email needs a working unsubscribe.');
+  }
   if (brand && brand.footer && brand.footer.legal && !html.includes(esc(brand.footer.legal))) add('error', 'address', 'The postal address from brand.footer.legal is missing from the footer.');
 
   for (const [cell] of find(html, /<td\b[^>]*style="[^"]*"/gi)) {

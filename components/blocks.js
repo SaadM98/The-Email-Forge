@@ -2,7 +2,7 @@
 // The block library. Each block takes (theme, resolve, spec) and returns one or more <tr> rows.
 // A brief is an ordered list of these blocks; the model chooses and fills them, it never writes table HTML.
 
-const { esc, attr, text, assetUrl, isDark } = require('./util');
+const { esc, attr, text, assetUrl, isDark, footerLinks } = require('./util');
 const P = require('./primitives');
 const HEROES = require('./heroes');
 const F = require('./frames');
@@ -394,7 +394,7 @@ function footer(theme, brief) {
       <!-- FOOTER:START (if your sender appends its own legal footer, delete this block) -->
       <p style="margin:26px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.footerMuted};">${esc(f.legal)}</p>
       <p style="margin:6px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.footerMuted};">${text(theme, brief.reason)}</p>
-      <p style="margin:14px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.footerText};"><a href="{{unsubscribe_link}}" target="_blank" style="color:${C.footerText};text-decoration:underline;">Unsubscribe</a>${f.privacyUrl ? ` &nbsp;&nbsp; <a href="${attr(f.privacyUrl)}" target="_blank" style="color:${C.footerText};text-decoration:underline;">Privacy Policy</a>` : ''}</p>
+      ${footerLinks(f, `margin:14px 0 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.footerText};`, C.footerText)}
       <!-- FOOTER:END -->
     </td></tr>
   </table>
